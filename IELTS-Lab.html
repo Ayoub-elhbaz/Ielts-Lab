@@ -2146,10 +2146,14 @@
       if (fab) fab.style.display = '';
     }
     function signOut() {
-      localStorage.removeItem('ielts_session');
-      localStorage.removeItem('ielts_auth_token');
-      localStorage.removeItem('ielts_onboarding_done');
-      window.location.replace('./login.html');
+      fetch('/api/auth/v2/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .catch(() => {})
+        .finally(() => {
+          localStorage.removeItem('ielts_session');
+          localStorage.removeItem('ielts_auth_token');
+          localStorage.removeItem('ielts_onboarding_done');
+          window.location.replace('./login.html');
+        });
     }
 
     // ── Mobile nav ────────────────────────────────────────────────────────────

@@ -82,8 +82,26 @@ The server runs on `http://localhost:3000` by default.
 | `ANTHROPIC_API_KEY` | Yes | Get from [console.anthropic.com](https://console.anthropic.com/) |
 | `PORT` | No | Server port (default: 3000) |
 
+## Secure authentication V2
+
+Auth V2 is an opt-in, rollback-safe email OTP flow backed by PostgreSQL. It uses hashed, single-use verification records and opaque server sessions in HttpOnly cookies. The legacy behavior remains active unless `AUTH_V2_ENABLED=true` is explicitly configured.
+
+Never enable the flag before applying `migrations/001_secure_auth_v2.sql` to a backed-up staging or local database. The included runner refuses non-local database hosts and requires a database name containing `test`, `dev`, or `local`:
+
+```bash
+cp .env.example .env.local
+# Set a localhost DATABASE_URL, SESSION_SECRET, OTP_PEPPER, and test email settings.
+DATABASE_URL=postgresql://localhost/ieltslab_test npm run migrate:auth-v2
+npm test
+AUTH_V2_ENABLED=true DATABASE_URL=postgresql://localhost/ieltslab_test node server.js
+```
+
+With V2 enabled, public marketing pages remain public. Writing Clinic, Reading Analyzer, Mock Tests, onboarding, billing confirmation, and their private APIs require a valid server session. Incomplete accounts are redirected to their saved onboarding step.
+
+Required Auth V2 variables are documented in `.env.example`. Do not put real secret values in source control.
+
 ## Notes
 
-- Frontend uses localStorage for auth — no database required
+- Legacy auth uses localStorage only while Auth V2 is disabled; Auth V2 uses PostgreSQL and HttpOnly cookies
 - All AI calls go through the backend (`server.js`) — the API key is never exposed to the browser
 - IELTS band scores follow official May 2023 British Council descriptors (1–9 in 0.5 steps)

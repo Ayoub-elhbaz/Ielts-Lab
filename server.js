@@ -26,6 +26,9 @@ import { jsonrepair } from 'jsonrepair';
 import pkg           from 'pg';
 import Stripe        from 'stripe';
 import crypto        from 'crypto';
+import fs            from 'fs/promises';
+import { authV2Enabled, matchesProtectedPath, PROTECTED_API_PATHS, PROTECTED_PAGE_PATHS, safeRedirect } from './lib/auth-v2.js';
+import { createAuthV2 } from './lib/auth-v2-server.js';
 
 const { Pool } = pkg;
 
@@ -118,6 +121,8 @@ const MAX_TOKENS_PASS3 = 1500;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app  = express();
 const PORT = process.env.PORT || 3000;
+const AUTH_V2 = authV2Enabled();
+let authV2 = null;
 
 // ── Trust Railway's reverse proxy so rate-limit sees the real client IP ──────
 app.set('trust proxy', 1);
@@ -241,6 +246,7 @@ function verifyAuthToken(token) {
 }
 
 function requireAuth(req, res, next) {
+  if (AUTH_V2) return authV2.requireSession(req, res, next);
   const authHeader = req.headers['authorization'];
   const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : req.headers['x-auth-token'];
   if (!token) return res.status(401).json({ error: 'Authentication required. Please sign in.' });
@@ -311,6 +317,115 @@ app.use('/api/auth/send-verification', emailLimiter);
 app.use('/api/auth/verify-code',       authLimiter);
 app.use('/api/b2b-inquiry',            emailLimiter);
 
+// ── Auth V2 (feature-flagged, database sessions) ─────────────────────────────
+if (AUTH_V2) {
+  authV2 = createAuthV2({ db, env: process.env, sendEmail, buildEmail: buildVerificationEmail });
+  app.use('/api/auth/v2', authV2.checkRequestOrigin);
+  app.post('/api/auth/v2/send-code', async (req, res) => {
+    try { await authV2.sendCode(req, res); } catch (err) { safeErr(res, err, 'auth-v2/send-code', 503); }
+  });
+  app.post('/api/auth/v2/verify-code', async (req, res) => {
+    try { await authV2.verifyCode(req, res); } catch (err) { safeErr(res, err, 'auth-v2/verify-code', 503); }
+  });
+  app.get('/api/auth/v2/me', async (req, res) => {
+    try { await authV2.me(req, res); } catch (err) { safeErr(res, err, 'auth-v2/me', 503); }
+  });
+  app.post('/api/auth/v2/logout', async (req, res) => {
+    try { await authV2.logout(req, res); } catch (err) { safeErr(res, err, 'auth-v2/logout', 503); }
+  });
+
+  app.get('/api/onboarding/progress', authV2.requireSession, async (req, res) => {
+    try {
+      const result = await db.query(`
+        SELECT full_name, phone, country, age, current_band, target_band, exam_date,
+               main_skill, ielts_reason, referral_source, test_type, study_availability,
+               current_step, completed_at
+        FROM onboarding WHERE user_id=$1
+      `, [req.userId]);
+      res.json({ answers: result.rows[0] || {}, completed: Boolean(result.rows[0]?.completed_at) });
+    } catch (err) { safeErr(res, err, 'onboarding/progress', 503); }
+  });
+
+  app.patch('/api/onboarding/progress', authV2.requireSession, async (req, res) => {
+    const allowed = ['full_name', 'phone', 'country', 'age', 'current_band', 'target_band', 'exam_date', 'main_skill', 'ielts_reason', 'referral_source', 'test_type', 'study_availability'];
+    const answers = Object.fromEntries(allowed.map(key => [key, sanitizeInput(String(req.body?.answers?.[key] ?? ''), 200) || null]));
+    const step = Math.max(1, Math.min(3, Number.parseInt(req.body?.current_step, 10) || 1));
+    if (answers.age && (!/^\d{1,3}$/.test(answers.age) || Number(answers.age) < 13 || Number(answers.age) > 100)) {
+      return res.status(400).json({ error: 'Enter a valid age between 13 and 100, or leave it blank.' });
+    }
+    try {
+      await db.query(`
+        INSERT INTO onboarding (user_id, full_name, phone, country, age, current_band, target_band, exam_date, main_skill, ielts_reason, referral_source, test_type, study_availability, current_step, updated_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,NOW())
+        ON CONFLICT (user_id) DO UPDATE SET
+          full_name=$2, phone=$3, country=$4, age=$5, current_band=$6, target_band=$7,
+          exam_date=$8, main_skill=$9, ielts_reason=$10, referral_source=$11,
+          test_type=$12, study_availability=$13, current_step=$14, updated_at=NOW()
+      `, [req.userId, answers.full_name, answers.phone, answers.country, answers.age ? Number(answers.age) : null,
+        answers.current_band, answers.target_band, answers.exam_date, answers.main_skill,
+        answers.ielts_reason, answers.referral_source, answers.test_type, answers.study_availability, step]);
+      res.json({ success: true, current_step: step });
+    } catch (err) { safeErr(res, err, 'onboarding/progress', 503); }
+  });
+
+  app.post('/api/onboarding/complete', authV2.requireSession, async (req, res) => {
+    try {
+      const client = await db.connect();
+      try {
+        await client.query('BEGIN');
+        const result = await client.query('SELECT * FROM onboarding WHERE user_id=$1 FOR UPDATE', [req.userId]);
+        const answers = result.rows[0];
+        const missing = ['full_name', 'current_band', 'target_band', 'main_skill', 'ielts_reason'].filter(key => !answers?.[key]);
+        if (missing.length) {
+          await client.query('ROLLBACK');
+          return res.status(400).json({ error: 'Complete all required onboarding questions.', missing });
+        }
+        await client.query('UPDATE onboarding SET completed_at=NOW(), submitted_at=NOW(), current_step=3, updated_at=NOW() WHERE user_id=$1', [req.userId]);
+        await client.query('UPDATE users SET name=$2, onboarding_completed=TRUE, onboarding_completed_at=NOW(), updated_at=NOW() WHERE id=$1', [req.userId, answers.full_name]);
+        await client.query('COMMIT');
+        res.json({ success: true });
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+      } finally { client.release(); }
+    } catch (err) { safeErr(res, err, 'onboarding/complete', 503); }
+  });
+  setInterval(() => authV2.cleanup().catch(err => console.error('[auth-v2/cleanup]', err.message)), 6 * 60 * 60 * 1000).unref();
+
+  app.use('/api', authV2.checkRequestOrigin, async (req, res, next) => {
+    if (!matchesProtectedPath(req.path.startsWith('/api/') ? req.path : `/api${req.path}`, PROTECTED_API_PATHS)) return next();
+    return authV2.requireSession(req, res, () => {
+      if (!req.authUser.onboarding_completed && !req.path.startsWith('/onboarding')) {
+        return res.status(403).json({ error: 'Complete onboarding to continue.', onboarding_required: true });
+      }
+      next();
+    });
+  });
+
+  app.use(async (req, res, next) => {
+    if (req.method !== 'GET' || !matchesProtectedPath(req.path, PROTECTED_PAGE_PATHS)) return next();
+    try {
+      const user = await authV2.resolveSession(req);
+      if (!user) return res.redirect(302, `/login.html?next=${encodeURIComponent(safeRedirect(req.originalUrl))}&reauth=1`);
+      if (!user.onboarding_completed && req.path !== '/onboarding.html') {
+        return res.redirect(302, `/onboarding.html?next=${encodeURIComponent(safeRedirect(req.originalUrl))}`);
+      }
+      const relative = req.path.endsWith('/') ? `${req.path}index.html` : req.path;
+      const absolute = path.resolve(__dirname, `.${relative}`);
+      if (!absolute.startsWith(`${__dirname}${path.sep}`)) return res.status(400).end();
+      if (!absolute.endsWith('.html')) return res.sendFile(absolute);
+      const html = await fs.readFile(absolute, 'utf8');
+      const v2Html = html
+        .replace(/<head(\s[^>]*)?>/i, match => `${match}\n<script>window.IELTS_AUTH_V2=true;</script>`)
+        .replace(/localStorage\.getItem\((['"])ielts_session\1\)/g, `(window.IELTS_AUTH_V2 ? '{"name":"Student"}' : localStorage.getItem('ielts_session'))`);
+      res.type('html').send(v2Html);
+    } catch (err) {
+      if (err.code === 'ENOENT') return next();
+      safeErr(res, err, 'auth-v2/page', 503);
+    }
+  });
+}
+
 // ── Static files ──────────────────────────────────────────────────────────────
 app.use(express.static(__dirname));
 
@@ -321,7 +436,7 @@ app.get('/', (_req, res) => {
 
 // ── GET /api/health ───────────────────────────────────────────────────────────
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', server: 'IELTS Lab API v1.1' });
+  res.json({ status: 'ok', server: 'IELTS Lab API v1.1', auth_v2: AUTH_V2 });
 });
 
 // ── Prompt-injection guardrail appended to every system prompt ────────────────
@@ -510,7 +625,7 @@ function buildVerificationEmail(code) {
   </body></html>`;
 }
 
-async function sendEmail(to, subject, html, replyToOverride) {
+async function sendEmail(to, subject, html, replyToOverride, text) {
   const resendKey = process.env.RESEND_API_KEY;
   const gmailUser = process.env.GMAIL_USER;
   const gmailPass = process.env.GMAIL_PASS;
@@ -522,7 +637,7 @@ async function sendEmail(to, subject, html, replyToOverride) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [to], subject, html, ...(replyTo && { reply_to: replyTo }) }),
+      body: JSON.stringify({ from, to: [to], subject, html, ...(text && { text }), ...(replyTo && { reply_to: replyTo }) }),
     });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(body.message || `Resend error ${r.status}`);
@@ -541,6 +656,7 @@ async function sendEmail(to, subject, html, replyToOverride) {
       to,
       subject,
       html,
+      ...(text && { text }),
     });
     return { id: info.messageId };
   }
@@ -553,6 +669,7 @@ async function sendEmail(to, subject, html, replyToOverride) {
 
 // POST /api/auth/send-verification ───────────────────────────────────────────
 app.post('/api/auth/send-verification', async (req, res) => {
+  if (AUTH_V2) return res.status(410).json({ error: 'Use the secure authentication flow.' });
   const { email, name, mode } = req.body;
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'A valid email address is required.' });
@@ -609,6 +726,7 @@ const codeAttempts = new Map(); // email → { count, resetAt }
 
 // POST /api/auth/verify-code ─────────────────────────────────────────────────
 app.post('/api/auth/verify-code', async (req, res) => {
+  if (AUTH_V2) return res.status(410).json({ error: 'Use the secure authentication flow.' });
   const { email, code } = req.body;
   if (!email || !code) return res.status(400).json({ error: 'Email and code are required.' });
 
@@ -689,6 +807,7 @@ app.post('/api/auth/verify-code', async (req, res) => {
 
 // POST /api/auth/login — issue session token for password/Google sign-in
 app.post('/api/auth/login', authLimiter, async (req, res) => {
+  if (AUTH_V2) return res.status(410).json({ error: 'Use the secure authentication flow.' });
   const { email } = req.body;
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Valid email required.' });

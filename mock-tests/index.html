@@ -385,7 +385,11 @@
     const firstName = (session.name || 'Student').split(' ')[0];
     const greetEl = document.getElementById('userGreeting');
     if (greetEl) greetEl.innerHTML = `Welcome, <span style="color:#a1a1aa">${firstName}</span>`;
-    function logout() { localStorage.removeItem('ielts_session'); window.location.replace('../IELTS-Lab.html'); }
+    function logout() {
+      fetch('/api/auth/v2/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .catch(() => {})
+        .finally(() => { localStorage.removeItem('ielts_session'); window.location.replace('../IELTS-Lab.html'); });
+    }
 
     // DATA
     const CAMBRIDGE_BOOKS = [

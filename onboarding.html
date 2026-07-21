@@ -265,15 +265,16 @@
 </div>
 
 <script>
+  const AUTH_V2 = window.IELTS_AUTH_V2 === true;
   const session = (() => { try { return JSON.parse(localStorage.getItem('ielts_session')); } catch { return null; } })();
-  if (!session) window.location.replace('./login.html');
+  if (!AUTH_V2 && !session) window.location.replace('./login.html');
   const token = localStorage.getItem('ielts_auth_token');
 
   function getNext() {
     const p = new URLSearchParams(window.location.search);
     const next = p.get('next');
     if (next && !next.includes('://') && !next.startsWith('//')) return next;
-    return './IELTS-Lab.html';
+    return AUTH_V2 ? './writing-clinic/corrector.html' : './IELTS-Lab.html';
   }
 
   document.getElementById('emailDisplay').value = session?.email || '';
@@ -302,7 +303,46 @@
       if (!skill)   { document.getElementById('err2').textContent = 'Please select the main skill you want to improve.'; return; }
       document.getElementById('err2').textContent = '';
     }
+    if (AUTH_V2) saveProgress(n).catch(showSaveError);
     goStepRaw(n);
+  }
+
+  function collectAnswers() {
+    return {
+      full_name: document.getElementById('fullName').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      age: document.getElementById('age').value.trim(),
+      current_band: document.getElementById('currentBand').value,
+      target_band: document.getElementById('targetBand').value,
+      exam_date: document.getElementById('examDate').value,
+      main_skill: document.querySelector('input[name="skill"]:checked')?.value || '',
+      ielts_reason: document.querySelector('input[name="reason"]:checked')?.value || '',
+      referral_source: document.getElementById('referral').value,
+    };
+  }
+
+  async function saveProgress(currentStep) {
+    const res = await fetch('/api/onboarding/progress', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ current_step: currentStep, answers: collectAnswers() }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not save your progress.');
+  }
+
+  function showSaveError(error) {
+    const current = document.querySelector('.step.active .msg-error');
+    if (current) current.textContent = error.message;
+  }
+
+  function restoreAnswers(answers) {
+    const fields = { full_name: 'fullName', phone: 'phone', age: 'age', current_band: 'currentBand', target_band: 'targetBand', exam_date: 'examDate', referral_source: 'referral' };
+    Object.entries(fields).forEach(([key, id]) => { if (answers[key] != null) document.getElementById(id).value = answers[key]; });
+    [['skill', answers.main_skill, 'skillChips'], ['reason', answers.ielts_reason, 'reasonChips']].forEach(([name, value, group]) => {
+      const input = [...document.querySelectorAll(`input[name="${name}"]`)].find(item => item.value === value);
+      if (input) { input.checked = true; selectChip(group, input); }
+    });
   }
 
   function goStepRaw(n) {
@@ -344,6 +384,22 @@
     btn.disabled = true; btn.textContent = 'Saving…';
 
     try {
+      if (AUTH_V2) {
+        await saveProgress(3);
+        const complete = await fetch('/api/onboarding/complete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const completed = await complete.json();
+        if (!complete.ok) throw new Error(completed.error || 'Could not complete setup.');
+
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        document.getElementById('stepDone').classList.add('active');
+        const profile = collectAnswers();
+        document.querySelector('#stepDone .success-text').textContent = `Welcome, ${profile.full_name.split(' ')[0]}. Your plan is ready to help you move from ${profile.current_band} to Band ${profile.target_band}, with extra focus on ${profile.main_skill}.`;
+        document.getElementById('progressBar').style.width = '100%';
+        document.getElementById('progressText').textContent = 'Complete!';
+        document.getElementById('cardFooter').style.display = 'none';
+        setTimeout(redirectToApp, 3000);
+        return;
+      }
       const res = await fetch('/api/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
@@ -378,6 +434,22 @@
   }
 
   function redirectToApp() { window.location.replace(getNext()); }
+
+  if (AUTH_V2) {
+    fetch('/api/auth/v2/me', { cache: 'no-store' })
+      .then(async res => {
+        if (!res.ok) throw new Error('Session expired');
+        const data = await res.json();
+        document.getElementById('emailDisplay').value = data.user.email || '';
+        const progress = await fetch('/api/onboarding/progress', { cache: 'no-store' });
+        if (!progress.ok) throw new Error('Could not restore onboarding');
+        const saved = await progress.json();
+        if (saved.completed) return window.location.replace(getNext());
+        restoreAnswers(saved.answers || {});
+        goStepRaw(Math.max(1, Math.min(3, saved.answers?.current_step || 1)));
+      })
+      .catch(() => window.location.replace('./login.html?next=' + encodeURIComponent(getNext())));
+  }
 </script>
 </body>
 </html>

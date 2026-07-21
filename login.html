@@ -379,6 +379,10 @@
         <p class="step-sub" id="step1Sub">Enter your email and we'll send you a sign-in code. No password needed.</p>
 
         <form onsubmit="sendCode(); return false;">
+          <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;">
+            <label for="companyWebsite">Company website</label>
+            <input type="text" id="companyWebsite" name="company_website" tabindex="-1" autocomplete="off" />
+          </div>
           <div class="field">
             <label for="emailInput">Email address</label>
             <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email" autofocus />
@@ -398,7 +402,8 @@
         <h1 class="step-heading" style="text-align:center;">Check your inbox</h1>
         <p class="step-sub" style="text-align:center;">
           We sent a 6-digit code to<br/>
-          <strong id="emailDisplay"></strong>
+          <strong id="emailDisplay"></strong><br/>
+          <span id="expiryTimer" aria-live="polite">Code expires in 10:00</span>
         </p>
 
         <form onsubmit="verifyCode(); return false;">
@@ -433,8 +438,10 @@
   const DEFAULT_REDIRECT = './IELTS-Lab.html';
   let pendingEmail = '';
   let resendInterval = null;
+  let expiryInterval = null;
   let isNewUser = false;
   let currentMode = 'signin'; // 'signin' | 'signup'
+  let authV2Active = false;
 
   const MODES = {
     signin: {
@@ -491,8 +498,8 @@
     if (!email) { errEl.textContent = 'Please enter your email address.'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = 'Please enter a valid email address.'; return; }
 
-    // Signup mode: block if a session already exists in this browser
-    if (currentMode === 'signup') {
+    // Legacy flow only: Auth V2 has one generic email flow to prevent account enumeration.
+    if (!authV2Active && currentMode === 'signup') {
       const existing = localStorage.getItem('ielts_session');
       const onboardingDone = localStorage.getItem('ielts_onboarding_done');
       if (existing || onboardingDone) {
@@ -503,10 +510,10 @@
 
     setBtn('sendBtn', true, 'Send code');
     try {
-      const res = await fetch('/api/auth/send-verification', {
+      const res = await fetch(authV2Active ? '/api/auth/v2/send-code' : '/api/auth/send-verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, mode: currentMode }),
+        body: JSON.stringify({ email, mode: currentMode, company_website: document.getElementById('companyWebsite').value }),
       });
       const data = await res.json();
       if (res.status === 404 && data.no_account) {
@@ -527,7 +534,8 @@
       document.getElementById('step2Error').textContent = '';
 
       showStep(2);
-      startResendCooldown(60);
+      startExpiryCountdown(data.expires_in || 600);
+      startResendCooldown(data.resend_after || 60);
       setTimeout(() => {
         const focus = isNewUser ? document.getElementById('nameInput') : document.getElementById('codeInput');
         focus.focus();
@@ -549,19 +557,27 @@
 
     setBtn('verifyBtn', true, 'Sign in');
     try {
-      const res = await fetch('/api/auth/verify-code', {
+      const res = await fetch(authV2Active ? '/api/auth/v2/verify-code' : '/api/auth/verify-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: pendingEmail, code }),
+        body: JSON.stringify({ email: pendingEmail, code, next: getRedirect() }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Incorrect code. Please try again.');
 
-      // Block existing users from completing signup
-      if (currentMode === 'signup' && data.already_existed) {
+      // Block existing users from completing signup in the legacy flow.
+      if (!authV2Active && currentMode === 'signup' && data.already_existed) {
         const errEl2 = document.getElementById('step2Error');
         errEl2.innerHTML = 'This email already has an account. <a onclick="goBack();switchMode(\'signin\')" style="color:var(--royal-blue);font-weight:600;cursor:pointer;text-decoration:underline;">Sign in instead</a>.';
         setBtn('verifyBtn', false, 'Sign in');
+        return;
+      }
+
+      if (authV2Active) {
+        localStorage.removeItem('ielts_session');
+        localStorage.removeItem('ielts_auth_token');
+        localStorage.removeItem('ielts_onboarding_done');
+        window.location.replace(data.onboarding_completed ? (data.next || getRedirect()) : './onboarding.html?next=' + encodeURIComponent(data.next || getRedirect()));
         return;
       }
 
@@ -592,16 +608,16 @@
     errEl.className = 'msg';
     errEl.textContent = '';
     try {
-      const res = await fetch('/api/auth/send-verification', {
+      const res = await fetch(authV2Active ? '/api/auth/v2/send-code' : '/api/auth/send-verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: pendingEmail, mode: currentMode }),
+        body: JSON.stringify({ email: pendingEmail, mode: currentMode, company_website: '' }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to resend.');
       errEl.className = 'msg success';
       errEl.textContent = 'New code sent!';
-      startResendCooldown(60);
+      startResendCooldown(data.resend_after || 60);
       setTimeout(() => { errEl.textContent = ''; errEl.className = 'msg'; }, 3000);
     } catch (err) {
       errEl.className = 'msg error';
@@ -630,15 +646,43 @@
     }, 1000);
   }
 
+  function startExpiryCountdown(seconds) {
+    clearInterval(expiryInterval);
+    const timer = document.getElementById('expiryTimer');
+    let remaining = seconds;
+    const render = () => {
+      const minutes = Math.floor(remaining / 60);
+      const secs = String(remaining % 60).padStart(2, '0');
+      timer.textContent = remaining > 0 ? `Code expires in ${minutes}:${secs}` : 'Code expired — request a new one';
+    };
+    render();
+    expiryInterval = setInterval(() => { remaining = Math.max(0, remaining - 1); render(); if (!remaining) clearInterval(expiryInterval); }, 1000);
+  }
+
   function goBack() {
     clearInterval(resendInterval);
+    clearInterval(expiryInterval);
     document.getElementById('step2Error').textContent = '';
     showStep(1);
     setTimeout(() => document.getElementById('emailInput').focus(), 100);
   }
 
-  // If already logged in, skip login page
-  (function() {
+  // Discover the feature flag from the server. Auth V2 uses a single generic
+  // flow and a server-readable HttpOnly cookie; no identity is stored locally.
+  (async function() {
+    try {
+      const config = await fetch('/api/health', { cache: 'no-store' }).then(r => r.json());
+      authV2Active = config.auth_v2 === true;
+      if (authV2Active) {
+        document.querySelector('.auth-tabs').style.display = 'none';
+        document.getElementById('step1Heading').textContent = 'Start improving your IELTS score';
+        document.getElementById('step1Sub').textContent = 'Enter your email to save your progress, receive personalised recommendations, and access your IELTS learning tools.';
+        document.getElementById('sendBtn').textContent = 'Continue with email';
+        const me = await fetch('/api/auth/v2/me', { cache: 'no-store' });
+        if (me.ok) window.location.replace(getRedirect());
+        return;
+      }
+    } catch {}
     try {
       const s = JSON.parse(localStorage.getItem('ielts_session'));
       if (s && s.name) window.location.replace(getRedirect());

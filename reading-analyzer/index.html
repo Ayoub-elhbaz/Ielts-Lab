@@ -435,8 +435,9 @@
   })();
 
   function doLogout() {
-    localStorage.removeItem('ielts_session');
-    window.location.replace('../login.html');
+    fetch('/api/auth/v2/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .catch(() => {})
+      .finally(() => { localStorage.removeItem('ielts_session'); window.location.replace('../login.html'); });
   }
 
   // ── Question types ──────────────────────────────────────────────────────

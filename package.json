@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "migrate:auth-v2": "node scripts/migrate-auth-v2.js"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -131,6 +131,11 @@ const IELTSLab = (() => {
   // ─── Auth helpers ───────────────────────────────────────────────────────────
 
   function logout(redirectTo) {
+    if (window.IELTS_AUTH_V2) {
+      fetch('/api/auth/v2/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .finally(() => window.location.replace(redirectTo || '/login.html'));
+      return;
+    }
     localStorage.removeItem('ielts_session');
     window.location.replace(redirectTo || '/IELTS-Lab.html');
   }
@@ -140,6 +145,7 @@ const IELTSLab = (() => {
    * Call at the top of any protected page's <script> block.
    */
   function authGuard(loginPath) {
+    if (window.IELTS_AUTH_V2) return { name: 'Student' };
     const raw = localStorage.getItem('ielts_session');
     if (!raw) { window.location.replace(loginPath); return null; }
     try {
