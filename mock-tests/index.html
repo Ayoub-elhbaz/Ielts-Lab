@@ -253,6 +253,7 @@
               <option value="19">Cambridge 19</option>
               <option value="18">Cambridge 18</option>
               <option value="17">Cambridge 17</option>
+              <option value="10">Cambridge 10</option>
             </select>
             <svg class="select-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
           </div>
@@ -403,6 +404,7 @@
           '2-writing-academic': 'cam20-t2-writing.html',
           '3-writing-academic': 'cam20-t3-writing.html',
           '4-writing-academic': 'cam20-t4-writing.html',
+          '1-listening-academic': 'cam20-t1-listening.html',
         } },
       { num: 19, year: '2024', academic: true, general: true,
         staticLinks: {
@@ -473,6 +475,7 @@
     function setSort(s) { filterSort = s; renderBooks(); }
 
     function matchesFilters(book, testNum) {
+      if (book.num === 10 && filterSkill !== 'all' && filterSkill !== 'listening') return false;
       if (filterType === 'academic' && !book.academic) return false;
       if (filterType === 'general'  && !book.general)  return false;
       if (filterBook !== 'all' && book.num !== parseInt(filterBook)) return false;
@@ -490,9 +493,10 @@
 
     function renderTestCard(book, testNum) {
       const taken = getTestsTaken(book.num, testNum);
-      const skillMode = filterSkill !== 'all' ? filterSkill : null;
+      const skillMode = filterSkill !== 'all' ? filterSkill : (book.num === 10 ? 'listening' : null);
 
-      const skillBadges = ['listening','reading','writing','speaking'].map(s => {
+      const availableSkills = book.num === 10 ? ['listening'] : ['listening','reading','writing','speaking'];
+      const skillBadges = availableSkills.map(s => {
         const dim = (filterSkill !== 'all' && filterSkill !== s) ? 'opacity:0.3;' : '';
         return `<span class="skill-badge" style="${dim}">${SKILL_ICONS[s]}</span>`;
       }).join('');
@@ -503,12 +507,16 @@
       // Direct-link buttons for static test pages (reading + writing)
       const staticReadingUrl = book.staticLinks?.[`${testNum}-reading-academic`];
       const staticWritingUrl = book.staticLinks?.[`${testNum}-writing-academic`];
+      const staticListeningUrl = book.staticLinks?.[`${testNum}-listening-academic`];
+      const showDirectListen = staticListeningUrl && skillMode === 'listening';
       const showDirectRead  = staticReadingUrl  && (!skillMode || skillMode === 'reading');
       const showDirectWrite = staticWritingUrl  && (!skillMode || skillMode === 'writing');
       const hasInstant      = showDirectRead || showDirectWrite;
 
       let directBtn;
-      if (showDirectRead) {
+      if (showDirectListen) {
+        directBtn = `<a href="${staticListeningUrl}" class="btn-gold" style="display:block;text-align:center;text-decoration:none;width:100%;font-size:0.8rem;padding:8px 0;">Play Listening Audio →</a>`;
+      } else if (showDirectRead) {
         directBtn = `<a href="${staticReadingUrl}" class="btn-gold" style="display:block;text-align:center;text-decoration:none;width:100%;font-size:0.8rem;padding:8px 0;">Start Reading →</a>`;
       } else if (showDirectWrite) {
         directBtn = `<a href="${staticWritingUrl}" class="btn-gold" style="display:block;text-align:center;text-decoration:none;width:100%;font-size:0.8rem;padding:8px 0;">Start Writing →</a>`;
@@ -521,7 +529,7 @@
           <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
             <div>
               <div class="card-book-label" style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:3px;">Cambridge ${book.num}</div>
-              <div class="font-display font-bold card-test-title" style="font-size:0.9375rem;color:var(--navy);">Full Test ${testNum}</div>
+              <div class="font-display font-bold card-test-title" style="font-size:0.9375rem;color:var(--navy);">${book.num === 10 ? 'Listening Test ' : 'Full Test '}${testNum}</div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
               <div class="card-taken" style="font-size:0.7rem;color:#9ca3af;display:flex;align-items:center;gap:3px;white-space:nowrap;">⚡ ${taken} taken</div>
@@ -544,7 +552,7 @@
       let html = '';
 
       books.forEach(book => {
-        const visibleTests = [1,2,3,4].filter(t => matchesFilters(book, t));
+        const visibleTests = (book.availableTests || [1,2,3,4]).filter(t => matchesFilters(book, t));
         if (visibleTests.length === 0) return;
         visibleCount += visibleTests.length;
 
