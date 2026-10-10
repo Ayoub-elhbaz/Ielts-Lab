@@ -10,41 +10,66 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
   <style>
-    :root { --gold:#C9952E; --gold-light:#DDB05A; --gold-dim:rgba(201,149,46,0.10); --gold-border:rgba(201,149,46,0.22); --white:#EEF4FF; }
+    :root { --gold:#C9952E; --gold-light:#DDB05A; --gold-dim:rgba(201,149,46,0.10); --gold-border:rgba(201,149,46,0.22); --white:#EEF4FF; --page-bg:#F7F8FA; --card-bg:#FFFFFF; --panel-bg:#F8FAFC; --border:#E2E8F0; --text-primary:#1E2A3A; --text-body:#374151; --text-muted:#64748B; }
+    html[data-theme="dark"] { --page-bg:#09090b; --card-bg:#111113; --panel-bg:#18181b; --border:#303036; --text-primary:#FAFAFA; --text-body:#E4E4E7; --text-muted:#A1A1AA; --gold-light:#DDB05A; }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-    html,body{min-height:100%;background:#09090b;color:#fafafa;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+    html,body{min-height:100%;background:var(--page-bg);color:var(--text-primary);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s ease,color .2s ease;}
     h1,h2,h3{font-family:'Satoshi','Plus Jakarta Sans',system-ui,sans-serif;}
-    .nav-glass{background:rgba(9,9,11,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.05);}
-    .nav-logo{display:flex;align-items:baseline;text-decoration:none;}.nl-ielts{font-family:Georgia,serif;font-size:20px;color:var(--white);}.nl-lab{font-family:monospace;font-size:12px;letter-spacing:3px;color:var(--gold);margin-left:5px;}
-    .card{background:rgba(17,17,19,0.8);border:1px solid #27272a;border-radius:1.25rem;padding:clamp(1.25rem,4vw,2rem);}
-    .gold{color:var(--gold-light);}.section-title{font-size:1.2rem;font-weight:800;color:var(--gold-light);margin-bottom:1rem;}
-    .question{padding:1rem 0;border-bottom:1px solid #27272a;}.question:last-child{border-bottom:0;}.question p{font-size:.9rem;line-height:1.7;color:#e4e4e7;}
-    .answer-input{display:inline-block;min-width:155px;max-width:100%;background:#111113;border:1px solid #3f3f46;border-radius:.5rem;padding:.55rem .7rem;color:#fafafa;font:inherit;font-size:.875rem;}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:1.25rem;padding:clamp(1.25rem,4vw,2rem);box-shadow:0 2px 12px rgba(15,35,65,.05);transition:background .2s ease,border-color .2s ease;}
+    .gold{color:var(--gold);}.section-title{font-size:1.2rem;font-weight:800;color:var(--gold);margin-bottom:1rem;}
+    .question{padding:1rem 0;border-bottom:1px solid var(--border);}.question:last-child{border-bottom:0;}.question p{font-size:.9rem;line-height:1.7;color:var(--text-body);}
+    .answer-input{display:inline-block;min-width:155px;max-width:100%;background:var(--panel-bg);border:1px solid var(--border);border-radius:.5rem;padding:.55rem .7rem;color:var(--text-primary);font:inherit;font-size:.875rem;}
     .answer-input:focus{outline:2px solid var(--gold-border);border-color:var(--gold);}
-    .choice-list{display:grid;gap:.55rem;margin:.75rem 0 0 1.4rem;}.choice{display:flex;gap:.65rem;align-items:flex-start;color:#d4d4d8;font-size:.875rem;line-height:1.5;cursor:pointer;}.choice input{accent-color:var(--gold);margin-top:.25rem;}
-    .btn-gold{background:linear-gradient(135deg,var(--gold),#a8741f);color:#05081a;border:0;border-radius:.6rem;padding:.8rem 1.4rem;font-weight:800;cursor:pointer;}
-    audio{width:100%;margin-top:1rem;accent-color:var(--gold);}
+    .choice-list{display:grid;gap:.55rem;margin:.75rem 0 0 1.4rem;}.choice{display:flex;gap:.65rem;align-items:flex-start;color:var(--text-body);font-size:.875rem;line-height:1.5;cursor:pointer;}.choice input{accent-color:var(--gold);margin-top:.25rem;}
+    .btn-gold{background:linear-gradient(135deg,#DDB05A,#C9952E);color:#15243B;border:0;border-radius:.6rem;padding:.8rem 1.4rem;font-weight:800;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;}.btn-gold:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(201,149,46,.22);}.btn-gold:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+    #themeToggle{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--card-bg);border:1px solid var(--border);color:var(--text-primary);border-radius:.65rem;padding:.55rem .8rem;font:600 .8rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;}
+    .timer-panel{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem;background:var(--panel-bg);border:1px solid var(--border);border-radius:.85rem;margin-top:1rem;}
+    .timer-display{font-family:monospace;font-size:clamp(1.8rem,6vw,2.4rem);font-weight:700;letter-spacing:.08em;color:var(--text-primary);font-variant-numeric:tabular-nums;}
+    .timer-display.warning{color:#b45309;}.timer-display.critical{color:#dc2626;}
+    .mode-options{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:.75rem;}.mode-option{display:flex;align-items:flex-start;gap:.55rem;flex:1 1 220px;padding:.8rem;border:1px solid var(--border);border-radius:.7rem;background:var(--card-bg);color:var(--text-body);font-size:.82rem;line-height:1.5;cursor:pointer;}.mode-option:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-dim);}.mode-option input{accent-color:var(--gold);margin-top:.22rem;}
+    .mode-option strong{display:block;color:var(--text-primary);margin-bottom:.15rem;}.mode-help{font-size:.78rem;color:var(--text-muted);line-height:1.5;margin-top:.6rem;}
+    #listeningAudio{width:100%;margin-top:1rem;accent-color:var(--gold);}
     .result{display:none;margin-top:1rem;padding:1rem;border:1px solid var(--gold-border);border-radius:.75rem;background:var(--gold-dim);}
+    .text-zinc-400,.text-zinc-500{color:var(--text-muted)!important;}
     @media(max-width:640px){.question p{font-size:.85rem}.answer-input{min-width:125px}.card{border-radius:1rem}}
   </style>
-  <script>(function(){var t=localStorage.getItem('ieltslab_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <script>(function(){var t=localStorage.getItem('ieltslab_theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
 </head>
 <body class="min-h-screen">
   <div id="header-container"></div>
   <main class="max-w-4xl mx-auto px-5 sm:px-6 py-10 w-full">
     <header class="mb-7">
-      <div class="text-xs font-semibold tracking-widest uppercase gold mb-2">🎧 Listening practice · Cambridge IELTS 20</div>
-      <h1 class="text-3xl sm:text-4xl font-black">Test 1</h1>
-      <p class="text-sm text-zinc-400 mt-2">Four sections · 40 questions · Use the recording once, as in the exam.</p>
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <div class="text-xs font-semibold tracking-widest uppercase gold mb-2">🎧 Listening practice · Cambridge IELTS 20 · Academic</div>
+          <h1 class="text-3xl sm:text-4xl font-black">Test 1</h1>
+          <p class="text-sm text-zinc-400 mt-2">Four sections · 40 questions · Set your audio mode, then begin the 40-minute test.</p>
+        </div>
+        <button id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Switch to dark mode">🌙 <span>Dark mode</span></button>
+      </div>
     </header>
 
     <section class="card mb-6">
       <h2 class="text-xl font-bold">Listening audio</h2>
-      <audio controls preload="metadata" aria-label="Cambridge IELTS 20 Test 1 listening audio">
+      <p class="text-sm text-zinc-400 mt-2">Choose how you want to use the recording.</p>
+      <fieldset id="audioModeOptions" class="mode-options">
+        <legend class="sr-only">Audio mode</legend>
+        <label class="mode-option"><input type="radio" name="audioMode" value="practice" checked /><span><strong>Practice mode</strong>Audio controls are available, so you can pause and move through the recording.</span></label>
+        <label class="mode-option"><input type="radio" name="audioMode" value="exam" /><span><strong>Exam simulation</strong>One play, no pause or seeking, like the test.</span></label>
+      </fieldset>
+      <p id="modeHelp" class="mode-help">The timer starts when you press Start test. In practice mode, pausing the audio will not stop the timer.</p>
+      <div class="timer-panel">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-zinc-500">Time remaining</div>
+          <div id="timerDisplay" class="timer-display" role="timer" aria-label="40 minutes remaining" aria-live="off">40:00</div>
+          <p id="testStatus" class="text-xs text-zinc-500 mt-1" role="status">Ready when you are.</p>
+        </div>
+        <button id="startTestButton" type="button" class="btn-gold">Start 40-minute test</button>
+      </div>
+      <audio id="listeningAudio" preload="metadata" aria-label="Cambridge IELTS 20 Test 1 listening audio">
         <source src="audio/cambridge-20-test-1-listening.mp3" type="audio/mpeg" />
-        Your browser does not support audio playback. <a class="gold" href="audio/cambridge-20-test-1-listening.mp3">Download the audio</a>.
+        Your browser does not support audio playback.
       </audio>
-      <a class="inline-block mt-3 text-sm gold hover:underline" href="audio/cambridge-20-test-1-listening.mp3" download>Download audio file</a>
     </section>
 
     <form id="listeningForm">
@@ -125,6 +150,79 @@
     <div class="pb-10 text-xs text-zinc-500"><a href="index.html" class="hover:text-zinc-300">← Back to Mock Tests</a></div>
   </main>
   <script>
+    function toggleTheme() {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = nextTheme;
+      localStorage.setItem('ieltslab_theme', nextTheme);
+      const toggle = document.getElementById('themeToggle');
+      const isDark = nextTheme === 'dark';
+      toggle.innerHTML = `${isDark ? '☀' : '🌙'} <span>${isDark ? 'Light' : 'Dark'} mode</span>`;
+      toggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+    }
+
+    const audio = document.getElementById('listeningAudio');
+    const startButton = document.getElementById('startTestButton');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const testStatus = document.getElementById('testStatus');
+    const modeOptions = document.getElementById('audioModeOptions');
+    let remainingSeconds = 40 * 60;
+    let timerInterval = null;
+    let testStarted = false;
+    let examMode = false;
+    let lastAllowedTime = 0;
+
+    function updateTimer() {
+      const minutes = Math.floor(remainingSeconds / 60);
+      const seconds = remainingSeconds % 60;
+      timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      timerDisplay.setAttribute('aria-label', `${minutes} minutes ${seconds} seconds remaining`);
+      timerDisplay.classList.toggle('warning', remainingSeconds <= 300 && remainingSeconds > 60);
+      timerDisplay.classList.toggle('critical', remainingSeconds <= 60);
+      if (remainingSeconds === 0) {
+        clearInterval(timerInterval);
+        audio.pause();
+        testStatus.textContent = 'Time is up. Submit your answers to see your score.';
+        startButton.disabled = true;
+      }
+    }
+
+    startButton.addEventListener('click', () => {
+      if (testStarted) return;
+      testStarted = true;
+      examMode = modeOptions.querySelector('input[name="audioMode"]:checked').value === 'exam';
+      modeOptions.querySelectorAll('input').forEach(input => { input.disabled = true; });
+      audio.controls = !examMode;
+      startButton.disabled = true;
+      startButton.textContent = 'Test in progress';
+      testStatus.textContent = examMode
+        ? 'Exam simulation started. The recording can only play once.'
+        : 'Practice mode started. You can control the audio; the timer keeps running.';
+      timerInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        updateTimer();
+      }, 1000);
+      audio.play().catch(() => {
+        testStatus.textContent = 'Timer started. Press play in the audio controls to begin listening.';
+      });
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (examMode) lastAllowedTime = audio.currentTime;
+    });
+    audio.addEventListener('seeking', () => {
+      if (examMode && Math.abs(audio.currentTime - lastAllowedTime) > 0.75) {
+        audio.currentTime = lastAllowedTime;
+      }
+    });
+    audio.addEventListener('pause', () => {
+      if (examMode && testStarted && remainingSeconds > 0 && audio.currentTime < audio.duration) {
+        audio.play().catch(() => {});
+      }
+    });
+    audio.addEventListener('ended', () => {
+      if (examMode) testStatus.textContent = 'Recording finished. Use the remaining time to review your answers.';
+    });
+
     const answerKey = {
       1:['ardleigh'],2:['newspaper'],3:['theme'],4:['tent'],5:['castle'],6:['beach','beaches'],7:['2020'],8:['flight'],9:['429'],10:['dinner'],
       11:['a','c'],12:['a','c'],13:['health problems'],14:['safety rules'],15:['plan'],16:['joining'],17:['free entry'],18:['peak'],19:['guests'],20:['photo card','photo cards'],
