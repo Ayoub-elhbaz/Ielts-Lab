@@ -38,6 +38,8 @@ IELTS Lab is a premium IELTS preparation platform. It has:
 | POST | `/api/correct-essay` | V1 single-pass essay corrector |
 | POST | `/api/correct-essay-v2` | V2 three-pass multi-agent pipeline |
 | POST | `/api/ielts-expert` | IELTS chat agent (writing-clinic) |
+| POST | `/api/plan/generate` | Build a preparation plan from `{ profile }` |
+| POST | `/api/plan/revise` | Change a plan from chat: `{ plan, instruction }` → `{ changed, summary, weeks }` or `{ changed:false, reply }` |
 | POST | `/api/mock/generate-question` | Generate mock test question |
 | POST | `/api/mock/grade` | Grade mock test answer |
 
@@ -158,6 +160,7 @@ const firstName = (session.name || 'Student').split(' ')[0];
 | `ielts_session` | `{ name, email, ... }` | Auth across all pages |
 | `ieltslab_theme` | `'light'` \| `'dark'` | Theme preference |
 | `ielts_mock_results` | Array of result objects | Past mock test scores |
+| `ielts_prep_plan` | `{ title, summary, tips, weeks[{ focus, days[{ date, dow, type, sessions[] }] }], profile }` | Preparation plan (IELTS chat) |
 | `mockTestSetup` | sessionStorage: `{ mode, skill, type, startedAt, completedSkills }` | Active test session |
 
 ## Code Quality Rules

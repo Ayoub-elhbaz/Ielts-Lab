@@ -37,6 +37,18 @@
       --border:      #e5e0d8;
       --muted:       #6b7280;
       --text:        #1a1a2e;
+      --white:       #EEF4FF;
+      --band-high:   #0f8a72;
+      --band-low:    #dc2626;
+      /* Preparation-plan skill colours */
+      --sk-listening: #3A7BF7;
+      --sk-reading:   #0f8a72;
+      --sk-writing:   #C9952E;
+      --sk-speaking:  #7c5cd6;
+      --sk-vocab:     #1a2f5a;
+      --sk-grammar:   #64748b;
+      --sk-mock:      #dc2626;
+      --sk-review:    #a8a29e;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { background: var(--cream); color: var(--text); }
@@ -54,17 +66,378 @@
     .dot1 { animation: blink 1.4s infinite 0.0s; }
     .dot2 { animation: blink 1.4s infinite 0.2s; }
     .dot3 { animation: blink 1.4s infinite 0.4s; }
-    /* Message bubbles */
+    /* ── User bubble ── */
     .msg-user {
-      background: var(--gold-dim);
-      border: 1px solid var(--gold-border);
-      border-radius: 1rem 1rem 0.25rem 1rem;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: var(--white);
+      border-radius: 18px 18px 4px 18px;
+      padding: 12px 18px;
+      max-width: min(85%, 36rem);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      box-shadow: 0 6px 18px -8px rgba(15,30,60,0.45);
     }
-    .msg-agent {
+
+    /* ── Agent answer card ── */
+    .agent-card {
+      position: relative;
+      width: 100%;
+      max-width: 48rem;
       background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 1rem 1rem 1rem 0.25rem;
-      box-shadow: 0 1px 4px rgba(15,30,60,0.06);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(15,30,60,0.04), 0 12px 32px -16px rgba(15,30,60,0.14);
+      overflow: hidden;
+    }
+    .agent-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 100%);
+    }
+    .agent-head { display: flex; align-items: center; gap: 10px; padding: 14px 22px 0 22px; }
+    .agent-avatar {
+      flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: var(--gold-light);
+      font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 15px;
+      box-shadow: inset 0 0 0 1px rgba(221,176,90,0.35);
+    }
+    .agent-name { font-family: 'Satoshi', sans-serif; font-weight: 700; font-size: 0.8125rem; color: var(--navy); }
+    .agent-tag {
+      font-family: 'Space Mono', monospace; font-size: 0.5625rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold); background: var(--gold-dim); border: 1px solid var(--gold-border);
+      padding: 1px 6px; border-radius: 4px;
+    }
+    .agent-body { padding: 10px 22px 18px 22px; }
+    .agent-foot {
+      display: flex; align-items: center; gap: 2px;
+      padding: 6px 14px; border-top: 1px solid #f1ede6; background: #fdfcfa;
+    }
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 8px; font-size: 0.6875rem; font-weight: 500;
+      color: var(--muted); transition: background 0.2s ease, color 0.2s ease;
+    }
+    .act-btn:hover { background: var(--gold-dim); color: var(--navy); }
+    .act-btn.done { color: var(--band-high); }
+
+    /* ── Rendered Markdown inside answers ── */
+    .md { font-size: 0.9rem; line-height: 1.75; color: var(--text); word-wrap: break-word; }
+    .md > * + * { margin-top: 0.8rem; }
+    .md strong { font-weight: 700; color: var(--navy); }
+    .md em { font-style: italic; }
+    .md .md-h {
+      display: flex; align-items: center; gap: 10px; margin-top: 1.25rem;
+      font-family: 'Satoshi', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--navy);
+    }
+    .md .md-h:first-child { margin-top: 0; }
+    .md .md-h::before { content: ''; width: 14px; height: 2px; border-radius: 2px; background: var(--gold); flex-shrink: 0; }
+    .md ul, .md ol { list-style: none; padding: 0; }
+    .md li { position: relative; padding-left: 1.5rem; }
+    .md li + li { margin-top: 0.45rem; }
+    .md ul > li::before {
+      content: ''; position: absolute; left: 0.3rem; top: 0.68em;
+      width: 6px; height: 6px; border-radius: 1.5px; background: var(--gold); transform: rotate(45deg);
+    }
+    .md li.sub { margin-left: 1.25rem; }
+    .md ul > li.sub::before { background: transparent; border: 1.5px solid var(--gold); }
+    .md ol > li { counter-increment: md-n; padding-left: 2.1rem; }
+    .md ol > li::before {
+      content: counter(md-n); position: absolute; left: 0; top: 0.2em;
+      width: 1.4rem; height: 1.4rem; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--navy); color: var(--gold-light);
+      font-family: 'Space Mono', monospace; font-size: 0.65rem; font-weight: 700; line-height: 1;
+    }
+    .md code {
+      font-family: 'Space Mono', monospace; font-size: 0.8em; color: var(--navy);
+      background: var(--cream); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px;
+    }
+    .md blockquote {
+      border-left: 3px solid var(--gold); background: var(--cream);
+      padding: 10px 14px; border-radius: 0 10px 10px 0;
+      font-style: italic; color: var(--navy-light);
+    }
+    .md hr { border: none; border-top: 1px dashed var(--border); }
+    .md .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .md table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    .md th {
+      text-align: left; padding: 8px 12px; background: var(--cream); color: var(--navy);
+      font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .md td { padding: 8px 12px; border-top: 1px solid #f1ede6; vertical-align: top; }
+    .md tr:first-child td { border-top: none; }
+
+    /* "Next step" callout */
+    .md .callout {
+      display: flex; gap: 12px; margin-top: 1.1rem;
+      padding: 12px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(201,149,46,0.12) 0%, rgba(201,149,46,0.04) 100%);
+      border: 1px solid var(--gold-border);
+    }
+    .md .callout-icon {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--gold) 0%, #a8741f 100%); color: #ffffff;
+    }
+    .md .callout-label {
+      display: block; margin-bottom: 2px;
+      font-family: 'Space Mono', monospace; font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold);
+    }
+    .md .callout-text { color: var(--navy); font-weight: 500; line-height: 1.6; }
+
+    /* Band chips (light-page variant) */
+    .band-chip {
+      display: inline-flex; align-items: center; padding: 0 7px; margin: 0 1px;
+      border-radius: 5px; font-family: 'Space Mono', monospace; font-size: 0.72em; font-weight: 700;
+      line-height: 1.7; vertical-align: 0.08em; white-space: nowrap;
+    }
+    .band-high { background: rgba(15,138,114,0.10); color: var(--band-high); border: 1px solid rgba(15,138,114,0.25); }
+    .band-mid  { background: var(--gold-dim); color: #9a6f1c; border: 1px solid var(--gold-border); }
+    .band-low  { background: rgba(220,38,38,0.08); color: var(--band-low); border: 1px solid rgba(220,38,38,0.2); }
+
+    /* Error row */
+    .msg-error {
+      max-width: 48rem; padding: 10px 14px; border-radius: 12px; font-size: 0.8125rem;
+      background: rgba(220,38,38,0.06); border: 1px solid rgba(220,38,38,0.2); color: var(--band-low);
+    }
+
+    /* Typing indicator */
+    .typing-label { font-size: 0.75rem; color: var(--muted); }
+
+    .eyebrow {
+      display: block; font-family: 'Space Mono', monospace; font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold);
+    }
+
+    /* ── Buttons ── */
+    .btn-gold, .btn-ghost {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: 10px; font-size: 0.8125rem; font-weight: 600;
+      transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold) 0%, #a8741f 100%); color: #ffffff; }
+    .btn-gold:hover { box-shadow: 0 6px 16px rgba(201,149,46,0.35); transform: translateY(-1px); }
+    .btn-gold:disabled { opacity: 0.6; transform: none; box-shadow: none; cursor: wait; }
+    .btn-ghost { background: #ffffff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--gold-border); box-shadow: 0 2px 8px rgba(201,149,46,0.12); }
+    .btn-gold.sm, .btn-ghost.sm { padding: 7px 12px; font-size: 0.75rem; border-radius: 9px; }
+    .icon-btn {
+      flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--muted); transition: background 0.2s ease, color 0.2s ease;
+    }
+    .icon-btn:hover { background: var(--gold-dim); color: var(--navy); }
+
+    /* ── Plan launcher bar ── */
+    .plan-bar {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(15,30,60,0.04);
+      background-image: linear-gradient(120deg, rgba(201,149,46,0.08) 0%, transparent 45%);
+    }
+    .plan-bar-icon {
+      flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); color: var(--gold-light);
+    }
+    .plan-bar-title { font-family: 'Satoshi', sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+    .plan-bar-sub { font-size: 0.75rem; color: var(--muted); line-height: 1.45; }
+    @media (max-width: 560px) {
+      .plan-bar { flex-wrap: wrap; }
+      .plan-bar .btn-gold { width: 100%; }
+    }
+
+    /* Plan-edit mode chip in the input box */
+    .plan-mode-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px;
+      font-size: 0.6875rem; font-weight: 600; color: var(--muted);
+      border: 1.5px solid var(--border); background: #ffffff; transition: all 0.2s ease;
+    }
+    .plan-mode-chip.on { color: #ffffff; background: var(--navy); border-color: var(--navy); }
+    .plan-mode-chip.on svg { color: var(--gold-light); }
+
+    /* ── Plan-ready card in chat ── */
+    .plan-card-head { display: flex; align-items: center; gap: 12px; }
+    .plan-card-icon {
+      flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--gold) 0%, #a8741f 100%); color: #ffffff;
+    }
+    .plan-card-title { font-family: 'Satoshi', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--navy); line-height: 1.25; }
+    .plan-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .plan-stat { background: var(--cream); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .plan-stat b { display: block; font-family: 'Satoshi', sans-serif; font-size: 1.15rem; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .plan-stat span { font-family: 'Space Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    @media (max-width: 560px) { .plan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .plan-hint { font-size: 0.75rem; color: var(--muted); }
+
+    /* ── Plan form modal ── */
+    .plan-overlay {
+      position: fixed; inset: 0; z-index: 60; padding: 16px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15,30,60,0.45); backdrop-filter: blur(4px);
+    }
+    .plan-overlay.hidden { display: none; }
+    .plan-modal {
+      width: 100%; max-width: 40rem; max-height: calc(100vh - 32px);
+      display: flex; flex-direction: column;
+      background: #ffffff; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 30px 80px -20px rgba(15,30,60,0.45);
+      animation: fadeUp 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .plan-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid #f1ede6; }
+    .plan-modal-body { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .plan-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid #f1ede6; background: #fdfcfa; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy);
+    }
+    .field-label em { font-style: normal; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; margin-left: 4px; }
+    .inp {
+      width: 100%; padding: 9px 12px; border-radius: 10px; font-size: 0.85rem; color: var(--text);
+      background: var(--cream); border: 1.5px solid var(--border); outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .inp:focus { border-color: var(--gold); background: #ffffff; box-shadow: 0 0 0 3px rgba(201,149,46,0.10); }
+    textarea.inp { resize: vertical; min-height: 3.5rem; }
+    .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--cream); border: 1.5px solid var(--border); border-radius: 10px; }
+    .seg.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 480px) { .seg.seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .seg-opt input, .pill-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg-opt span {
+      display: block; text-align: center; padding: 6px 8px; border-radius: 7px; cursor: pointer;
+      font-size: 0.78rem; font-weight: 500; color: var(--muted); transition: all 0.2s ease;
+    }
+    .seg-opt input:checked + span { background: #ffffff; color: var(--navy); font-weight: 700; box-shadow: 0 1px 4px rgba(15,30,60,0.12); }
+    .seg-opt input:focus-visible + span, .pill-opt input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .pill-opt span {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9999px; cursor: pointer;
+      font-size: 0.78rem; font-weight: 500; color: var(--navy); background: #ffffff; border: 1.5px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    .pill-opt input:checked + span { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+    .pill-opt input:checked + span::before { content: '✓'; color: var(--gold-light); font-weight: 700; }
+    .form-error { font-size: 0.8rem; color: var(--band-low); background: rgba(220,38,38,0.06); border: 1px solid rgba(220,38,38,0.2); border-radius: 10px; padding: 8px 12px; }
+
+    /* ── Plan panel (slide-over) ── */
+    .drawer-wrap { position: fixed; inset: 0; z-index: 55; }
+    .drawer-wrap.hidden { display: none; }
+    .drawer-scrim { position: absolute; inset: 0; background: rgba(15,30,60,0.35); backdrop-filter: blur(2px); }
+    .plan-drawer {
+      position: absolute; top: 0; right: 0; bottom: 0; width: min(760px, 100%);
+      display: flex; flex-direction: column; background: var(--cream);
+      box-shadow: -20px 0 60px -20px rgba(15,30,60,0.4);
+      animation: slideIn 0.35s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .drawer-head { padding: 18px 22px 14px; background: #ffffff; border-bottom: 1px solid var(--border); }
+    .drawer-title { font-family: 'Satoshi', sans-serif; font-weight: 900; font-size: 1.35rem; color: var(--navy); line-height: 1.2; margin-top: 2px; }
+    .drawer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 0.8rem; }
+    .meta-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 9999px;
+      font-size: 0.7rem; font-weight: 500; color: var(--navy); background: var(--cream); border: 1px solid var(--border);
+    }
+    .drawer-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .drawer-summary { font-size: 0.8rem; line-height: 1.6; color: var(--muted); margin-top: 12px; }
+    .drawer-note { font-size: 0.75rem; color: #9a6f1c; background: var(--gold-dim); border: 1px solid var(--gold-border); border-radius: 8px; padding: 6px 10px; margin-top: 10px; }
+    .week-tabs {
+      display: flex; gap: 6px; padding: 12px 22px; overflow-x: auto; flex-shrink: 0;
+      background: #ffffff; border-bottom: 1px solid var(--border); scrollbar-width: none;
+    }
+    .week-tabs::-webkit-scrollbar { display: none; }
+    .week-tab {
+      flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+      padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .week-tab span { font-size: 0.75rem; font-weight: 700; color: var(--navy); }
+    .week-tab small { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+    .week-tab:hover { border-color: var(--gold-border); }
+    .week-tab.active { background: var(--navy); border-color: var(--navy); }
+    .week-tab.active span { color: #ffffff; }
+    .week-tab.active small { color: var(--gold-light); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 22px 40px; }
+    .week-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .week-label { font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+    .week-total { font-family: 'Space Mono', monospace; font-size: 0.75rem; font-weight: 700; color: var(--navy); white-space: nowrap; }
+    .skill-bar { display: flex; height: 8px; border-radius: 9999px; overflow: hidden; background: var(--border); margin-top: 12px; }
+    .skill-bar span { height: 100%; }
+    .skill-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 0.7rem; color: var(--muted); }
+    .skill-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+    .day-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .day-card { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .day-card:hover { border-color: var(--gold-border); box-shadow: 0 4px 14px -6px rgba(201,149,46,0.25); }
+    .day-card.type-test { background: linear-gradient(135deg, rgba(201,149,46,0.08) 0%, #ffffff 60%); border-color: var(--gold-border); }
+    .day-card.type-rest { background: transparent; border-style: dashed; }
+    .day-card.type-exam { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); border-color: var(--navy); color: #ffffff; }
+    .day-head { display: flex; align-items: center; gap: 10px; }
+    .day-date { display: flex; align-items: baseline; gap: 6px; min-width: 92px; }
+    .day-dow { font-family: 'Satoshi', sans-serif; font-weight: 800; font-size: 0.9rem; color: var(--navy); }
+    .day-num { font-size: 0.75rem; color: var(--muted); }
+    .type-exam .day-dow { color: #ffffff; }
+    .type-exam .day-num { color: var(--gold-light); }
+    .day-total { margin-left: auto; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700; color: var(--navy); }
+    .type-select, .type-badge {
+      appearance: none; -webkit-appearance: none; cursor: pointer;
+      font-family: 'Space Mono', monospace; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 6px; border: 1px solid transparent; outline: none;
+    }
+    .type-select:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .type-select.type-study  { background: rgba(58,123,247,0.08); color: var(--sk-listening); border-color: rgba(58,123,247,0.2); }
+    .type-select.type-test   { background: var(--gold); color: #ffffff; }
+    .type-select.type-review { background: rgba(124,92,214,0.08); color: var(--sk-speaking); border-color: rgba(124,92,214,0.22); }
+    .type-select.type-rest   { background: var(--cream); color: var(--muted); border-color: var(--border); }
+    .type-badge.type-exam    { background: var(--gold); color: #ffffff; cursor: default; }
+    .session-list { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+    .session-row {
+      display: grid; grid-template-columns: 8px 118px 76px 1fr 26px; align-items: center; gap: 8px;
+      padding: 4px 4px; border-radius: 8px; transition: background 0.2s ease;
+    }
+    .session-row:hover { background: var(--cream); }
+    .sk-dot { width: 8px; height: 8px; border-radius: 2px; transform: rotate(45deg); }
+    .cell {
+      width: 100%; min-width: 0; padding: 5px 7px; border-radius: 7px; border: 1.5px solid transparent;
+      background: transparent; font-size: 0.8rem; color: var(--text); outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .cell:hover { border-color: var(--border); background: #ffffff; }
+    .cell:focus { border-color: var(--gold); background: #ffffff; box-shadow: 0 0 0 3px rgba(201,149,46,0.10); }
+    .sk-select { font-weight: 700; color: var(--navy); cursor: pointer; }
+    .min-wrap { display: flex; align-items: center; gap: 2px; font-size: 0.7rem; color: var(--muted); }
+    .min-input { font-family: 'Space Mono', monospace; font-size: 0.75rem; text-align: right; padding-right: 4px; }
+    .del-btn { width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #c8c0b4; transition: all 0.2s ease; }
+    .del-btn:hover { background: rgba(220,38,38,0.08); color: var(--band-low); }
+    .add-session {
+      margin-top: 6px; padding: 4px 8px; border-radius: 7px; font-size: 0.72rem; font-weight: 600;
+      color: var(--gold); transition: background 0.2s ease;
+    }
+    .add-session:hover { background: var(--gold-dim); }
+    .rest-note, .exam-note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .exam-note { color: var(--white); }
+    .week-focus { font-family: 'Satoshi', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--navy); padding-left: 0; margin-top: 2px; }
+    .week-focus:hover, .week-focus:focus { padding-left: 7px; }
+    @media (max-width: 640px) {
+      .drawer-head, .drawer-body { padding-left: 16px; padding-right: 16px; }
+      .week-tabs { padding-left: 16px; padding-right: 16px; }
+      .session-row { grid-template-columns: 8px 1fr 76px 26px; grid-template-areas: "dot skill min del" "task task task task"; row-gap: 2px; padding: 6px 4px; border-bottom: 1px solid #f1ede6; }
+      .session-row .sk-dot { grid-area: dot; }
+      .session-row .sk-select { grid-area: skill; }
+      .session-row .min-wrap { grid-area: min; }
+      .session-row .del-btn { grid-area: del; }
+      .session-row .task-input { grid-area: task; }
+      .day-date { min-width: 0; }
+    }
+    @media (max-width: 640px) {
+      .agent-head { padding: 12px 16px 0 18px; }
+      .agent-body { padding: 8px 16px 16px 18px; }
+      .md { font-size: 0.875rem; }
     }
     /* Suggestion chips */
     .chip {
@@ -104,18 +477,35 @@
   <!-- ── CHAT AREA ── -->
   <main class="flex-1 max-w-4xl mx-auto w-full px-4 py-6 flex flex-col gap-4">
 
+    <!-- Preparation Plan launcher -->
+    <section class="plan-bar" aria-label="Preparation plan">
+      <div class="plan-bar-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="plan-bar-title" id="planBarTitle">Preparation Plan</p>
+        <p class="plan-bar-sub" id="planBarSub">A day-by-day study schedule built around your exam date, free time and weak skills.</p>
+      </div>
+      <button type="button" class="btn-gold" id="planBarBtn" onclick="openPlanForm()">Build my plan</button>
+    </section>
+
     <!-- Messages -->
     <div id="messages" class="flex flex-col gap-4 flex-1 min-h-[320px]">
 
       <!-- Welcome message -->
-      <div class="flex gap-3 items-start">
-        <div class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm"
-             style="background:var(--gold-dim);border:1.5px solid var(--gold-border);">🎓</div>
-        <div class="msg-agent px-5 py-4 max-w-2xl">
-          <p class="text-sm leading-relaxed" style="color:var(--text);" id="welcomeText">
-            Hello! I'm your dedicated IELTS Expert at <span style="color:var(--gold);font-weight:600;">IELTS Lab</span>. I have 15+ years of experience as a certified IELTS trainer. I'm here to help you with exam strategy, band score requirements, writing tips, reading techniques, listening strategies, speaking advice, and everything else IELTS-related. What would you like to improve today?
-          </p>
-        </div>
+      <div class="flex">
+        <article class="agent-card">
+          <header class="agent-head">
+            <div class="agent-avatar">IL</div>
+            <span class="agent-name">IELTS Expert</span>
+            <span class="agent-tag">Coach</span>
+          </header>
+          <div class="agent-body md">
+            <p id="welcomeText">
+              Hello! I'm your dedicated IELTS Expert at <strong>IELTS Lab</strong>. I have 15+ years of experience as a certified IELTS trainer, and I can help with exam strategy, band score requirements, writing, reading, listening, speaking, and everything else IELTS-related. What would you like to improve today?
+            </p>
+          </div>
+        </article>
       </div>
 
     </div>
@@ -130,6 +520,13 @@
 
     <!-- Input -->
     <div class="input-wrap overflow-hidden">
+      <div id="planModeRow" class="hidden items-center gap-2 px-4 pt-3 flex-wrap">
+        <button type="button" id="planModeChip" class="plan-mode-chip" onclick="togglePlanMode()" aria-pressed="false">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="planModeLabel">Plan edits off</span>
+        </button>
+        <span class="text-xs" style="color:var(--muted);" id="planModeHint">Turn on to change your plan by chatting</span>
+      </div>
       <div class="flex items-end gap-3 p-4">
         <textarea
           id="userInput"
@@ -159,6 +556,92 @@
   <footer class="divider text-center py-5 px-6">
     <p class="text-xs tracking-wider" style="color:var(--muted);">IELTS Lab Writing Clinic · Members Only</p>
   </footer>
+
+  <!-- ── PREPARATION PLAN FORM ── -->
+  <div id="planModal" class="plan-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+    <form id="planForm" class="plan-modal" onsubmit="submitPlanForm(event)" novalidate>
+      <header class="plan-modal-head">
+        <div>
+          <p class="eyebrow">Preparation Plan</p>
+          <h2 id="planModalTitle" class="font-display text-xl font-black" style="color:var(--navy);">Tell me about your situation</h2>
+          <p class="text-xs mt-1" style="color:var(--muted);">I'll build a week-by-week schedule around your exam date. You can change anything afterwards.</p>
+        </div>
+        <button type="button" class="icon-btn" onclick="closePlanForm()" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+
+      <div class="plan-modal-body">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="field">
+            <span class="field-label">Current band <em>optional</em></span>
+            <select id="pfCurrent" class="inp"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Target band</span>
+            <select id="pfTarget" class="inp"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Exam date</span>
+            <input id="pfExam" type="date" class="inp" required />
+          </label>
+          <div class="field">
+            <span class="field-label">Test type</span>
+            <div class="seg">
+              <label class="seg-opt"><input type="radio" name="pfType" value="Academic" checked /><span>Academic</span></label>
+              <label class="seg-opt"><input type="radio" name="pfType" value="General Training" /><span>General Training</span></label>
+            </div>
+          </div>
+          <label class="field">
+            <span class="field-label">Free time per weekday</span>
+            <select id="pfWeekday" class="inp"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Free time per weekend day</span>
+            <select id="pfWeekend" class="inp"></select>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Weak skills <em>pick any</em></span>
+          <div class="flex flex-wrap gap-2">
+            <label class="pill-opt"><input type="checkbox" name="pfWeak" value="Listening" /><span>Listening</span></label>
+            <label class="pill-opt"><input type="checkbox" name="pfWeak" value="Reading" /><span>Reading</span></label>
+            <label class="pill-opt"><input type="checkbox" name="pfWeak" value="Writing" /><span>Writing</span></label>
+            <label class="pill-opt"><input type="checkbox" name="pfWeak" value="Speaking" /><span>Speaking</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Preferred study time</span>
+          <div class="seg seg-4">
+            <label class="seg-opt"><input type="radio" name="pfTime" value="Morning" /><span>Morning</span></label>
+            <label class="seg-opt"><input type="radio" name="pfTime" value="Afternoon" /><span>Afternoon</span></label>
+            <label class="seg-opt"><input type="radio" name="pfTime" value="Evening" /><span>Evening</span></label>
+            <label class="seg-opt"><input type="radio" name="pfTime" value="Flexible" checked /><span>Flexible</span></label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Anything else? <em>optional</em></span>
+          <textarea id="pfConstraints" class="inp" rows="2" maxlength="600" placeholder="e.g. I work 9–5, no study on Fridays, only 1 hour on Mondays"></textarea>
+        </label>
+
+        <p id="pfError" class="form-error hidden" role="alert"></p>
+      </div>
+
+      <footer class="plan-modal-foot">
+        <button type="button" class="btn-ghost" onclick="closePlanForm()">Cancel</button>
+        <button type="submit" class="btn-gold" id="pfSubmit">Build my plan</button>
+      </footer>
+    </form>
+  </div>
+
+  <!-- ── PREPARATION PLAN PANEL ── -->
+  <div id="planDrawerWrap" class="drawer-wrap hidden">
+    <div class="drawer-scrim" onclick="closePlanDrawer()"></div>
+    <aside id="planDrawer" class="plan-drawer" role="dialog" aria-modal="true" aria-label="Your preparation plan"></aside>
+  </div>
 
   <script>
     // ── SESSION (soft guard — no redirect, defaults to guest) ──
@@ -210,8 +693,8 @@
           grammaticalRange:  'Grammar & Accuracy',
         };
         const weakLabel = weak ? (weakMap[weak] || weak) : null;
-        el.innerHTML = `${greeting} I can see your last essay scored <strong style="color:var(--gold)">Band ${overall}</strong>.`
-          + (weakLabel ? ` Your biggest opportunity right now is <strong style="color:var(--gold)">${weakLabel}</strong>.` : '')
+        el.innerHTML = `${greeting} I can see your last essay scored ${bandChip(escapeHtml(overall))}.`
+          + (weakLabel ? ` Your biggest opportunity right now is <strong>${escapeHtml(weakLabel)}</strong>.` : '')
           + ` I'm ready to go deep on exactly what's holding you back. What would you like to work on?`;
       } else {
         el.innerHTML = el.innerHTML.replace('Hello!', greeting);
@@ -247,6 +730,7 @@
         };
         const weakLabel = lastCorrection.weakestCriterion ? (weakMap[lastCorrection.weakestCriterion] || lastCorrection.weakestCriterion) : 'Lexical Resource';
         chips = [
+          'Build my preparation plan',
           `Why did I score Band ${overall}?`,
           `How do I reach Band ${next}?`,
           `Improve my ${weakLabel}`,
@@ -254,6 +738,7 @@
         ];
       } else {
         chips = [
+          'Build my preparation plan',
           'How do I get Band 7 in Writing?',
           'Task 2 structure tips',
           'How to improve Lexical Resource?',
@@ -283,22 +768,14 @@
         // Replay saved messages into the UI
         const container = document.getElementById('messages');
         saved.forEach(m => {
-          const div = document.createElement('div');
-          const isUser = m.role === 'user';
-          div.className = `flex gap-3 items-start ${isUser ? 'justify-end' : ''}`;
-          div.innerHTML = isUser
-            ? `<div class="msg-user px-5 py-4 max-w-2xl"><p class="text-sm leading-relaxed" style="color:var(--navy);">${escapeHtml(m.content)}</p></div>`
-            : `<div class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background:var(--gold-dim);border:1.5px solid var(--gold-border);">🎓</div>
-               <div class="msg-agent px-5 py-4 max-w-2xl"><p class="text-sm leading-relaxed whitespace-pre-wrap" style="color:var(--text);">${escapeHtml(m.content)}</p></div>`;
-          container.appendChild(div);
+          if (m.kind === 'plan' && plan) container.appendChild(buildPlanCard());
+          else container.appendChild(buildMessage(m.role === 'user' ? 'user' : 'agent', m.content, { planLink: m.kind === 'plan-update' && !!plan }));
         });
         // Hide suggestions since there's already a conversation
         const sugEl = document.getElementById('suggestions');
         if (sugEl) sugEl.style.display = 'none';
       } catch(_) {}
     }
-
-    initChatHistory();
 
     // ── HANDLERS ──
     function handleKey(e) {
@@ -314,23 +791,43 @@
       sendMessage();
     }
 
+    let busy = false;
+    function setBusy(on) {
+      busy = on;
+      document.getElementById('sendBtn').disabled = on;
+      document.getElementById('sendIcon').classList.toggle('hidden', on);
+      document.getElementById('sendSpinner').classList.toggle('hidden', !on);
+    }
+
     async function sendMessage() {
       const input = document.getElementById('userInput');
       const text  = input.value.trim();
-      if (!text) return;
+      if (!text || busy) return;
+
+      // "Make me a study plan" with no plan yet → open the plan form
+      if (!plan && PLAN_INTENT_RE.test(text)) {
+        input.value = '';
+        appendMessage('user', text);
+        const reply = "Let's build it together. Fill in a few details about your situation (exam date, free time and weak skills) and I'll create a day-by-day plan for you.";
+        appendMessage('agent', reply);
+        history.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+        persistHistory();
+        openPlanForm();
+        return;
+      }
+
+      // Plan-edit mode → the plan reviser handles the message
+      if (plan && planMode) {
+        input.value = '';
+        return revisePlan(text);
+      }
 
       appendMessage('user', text);
       input.value = '';
       history.push({ role: 'user', content: text });
       persistHistory();
 
-      const btn         = document.getElementById('sendBtn');
-      const sendIcon    = document.getElementById('sendIcon');
-      const sendSpinner = document.getElementById('sendSpinner');
-      btn.disabled = true;
-      sendIcon.classList.add('hidden');
-      sendSpinner.classList.remove('hidden');
-
+      setBusy(true);
       const typingId = appendTyping();
 
       try {
@@ -358,48 +855,192 @@
       } catch (err) {
         removeTyping(typingId);
         const msg = err instanceof TypeError && err.message === 'Failed to fetch'
-          ? '⚠️ Cannot reach the server. Please check your connection and try again.'
-          : `⚠️ ${err.message || 'Something went wrong. Please try again.'}`;
-        appendMessage('agent', msg);
+          ? 'Cannot reach the server. Please check your connection and try again.'
+          : (err.message || 'Something went wrong. Please try again.');
+        appendMessage('error', msg);
       } finally {
-        btn.disabled = false;
-        sendIcon.classList.remove('hidden');
-        sendSpinner.classList.add('hidden');
+        setBusy(false);
       }
     }
 
-    function appendMessage(role, text) {
-      const container = document.getElementById('messages');
-      const isUser    = role === 'user';
-      const div       = document.createElement('div');
-      div.className   = `flex gap-3 items-start ${isUser ? 'justify-end' : ''} fade-msg`;
-      div.style.animation = 'fadeUp 0.35s cubic-bezier(0.16,1,0.3,1) both';
-      div.innerHTML = isUser
-        ? `<div class="msg-user px-5 py-4 max-w-2xl"><p class="text-sm leading-relaxed" style="color:var(--navy);">${escapeHtml(text)}</p></div>`
-        : `<div class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background:var(--gold-dim);border:1.5px solid var(--gold-border);">🎓</div>
-           <div class="msg-agent px-5 py-4 max-w-2xl"><p class="text-sm leading-relaxed whitespace-pre-wrap" style="color:var(--text);">${escapeHtml(text)}</p></div>`;
-      container.appendChild(div);
-      div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    // ── MESSAGE RENDERING ──
+    const AGENT_HEAD = `
+      <header class="agent-head">
+        <div class="agent-avatar">IL</div>
+        <span class="agent-name">IELTS Expert</span>
+        <span class="agent-tag">Coach</span>
+      </header>`;
+
+    const COPY_ICON  = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const CHECK_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    function buildMessage(role, text, opts = {}) {
+      const div = document.createElement('div');
+      if (role === 'user') {
+        div.className = 'flex justify-end';
+        div.innerHTML = `<div class="msg-user">${escapeHtml(text)}</div>`;
+      } else if (role === 'error') {
+        div.className = 'flex';
+        div.innerHTML = `<div class="msg-error">⚠️ ${escapeHtml(text)}</div>`;
+      } else {
+        div.className = 'flex';
+        div.innerHTML = `
+          <article class="agent-card">
+            ${AGENT_HEAD}
+            <div class="agent-body md">${renderMarkdown(text)}</div>
+            <footer class="agent-foot">
+              <button type="button" class="act-btn" onclick="copyAnswer(this)">${COPY_ICON}<span>Copy</span></button>
+              ${opts.planLink ? `<button type="button" class="act-btn" onclick="openPlanDrawer()">${CAL_ICON}<span>View updated plan</span></button>` : ''}
+            </footer>
+          </article>`;
+      }
+      return div;
     }
 
-    function appendTyping() {
+    function appendMessage(role, text, opts) {
+      const container = document.getElementById('messages');
+      const div = role === 'plan' ? buildPlanCard() : buildMessage(role, text, opts);
+      div.style.animation = 'fadeUp 0.35s cubic-bezier(0.16,1,0.3,1) both';
+      container.appendChild(div);
+      // Long answers: scroll to the top of the answer so it reads from the start
+      div.scrollIntoView({ behavior: 'smooth', block: role === 'agent' || role === 'plan' ? 'start' : 'end' });
+    }
+
+    function copyAnswer(btn) {
+      const body = btn.closest('.agent-card').querySelector('.agent-body');
+      navigator.clipboard.writeText(body.innerText.trim()).then(() => {
+        btn.classList.add('done');
+        btn.innerHTML = `${CHECK_ICON}<span>Copied</span>`;
+        setTimeout(() => {
+          btn.classList.remove('done');
+          btn.innerHTML = `${COPY_ICON}<span>Copy</span>`;
+        }, 1800);
+      }).catch(() => {});
+    }
+
+    function appendTyping(label = 'Thinking') {
       const container = document.getElementById('messages');
       const id        = 'typing-' + Date.now();
       const div       = document.createElement('div');
       div.id          = id;
-      div.className   = 'flex gap-3 items-start';
+      div.className   = 'flex';
       div.innerHTML   = `
-        <div class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm" style="background:var(--gold-dim);border:1.5px solid var(--gold-border);">🎓</div>
-        <div class="msg-agent px-5 py-4">
-          <div class="flex gap-1 items-center h-4">
-            <span class="dot1 w-1.5 h-1.5 rounded-full" style="background:#c8c0b4;"></span>
-            <span class="dot2 w-1.5 h-1.5 rounded-full" style="background:#c8c0b4;"></span>
-            <span class="dot3 w-1.5 h-1.5 rounded-full" style="background:#c8c0b4;"></span>
+        <article class="agent-card" style="max-width:20rem;">
+          ${AGENT_HEAD}
+          <div class="agent-body flex items-center gap-2">
+            <span class="typing-label">${escapeHtml(label)}</span>
+            <span class="flex gap-1 items-center">
+              <span class="dot1 w-1.5 h-1.5 rounded-full" style="background:var(--gold);"></span>
+              <span class="dot2 w-1.5 h-1.5 rounded-full" style="background:var(--gold);"></span>
+              <span class="dot3 w-1.5 h-1.5 rounded-full" style="background:var(--gold);"></span>
+            </span>
           </div>
-        </div>`;
+        </article>`;
       container.appendChild(div);
       div.scrollIntoView({ behavior: 'smooth', block: 'end' });
       return id;
+    }
+
+    // ── MARKDOWN → HTML (escapes first, so model output can never inject markup) ──
+    function bandClass(n) {
+      const v = parseFloat(n);
+      return v >= 7 ? 'band-high' : v >= 5.5 ? 'band-mid' : 'band-low';
+    }
+
+    function bandChip(n) {
+      return `<span class="band-chip ${bandClass(n)}">Band ${n}</span>`;
+    }
+
+    function renderInline(s) {
+      return s
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>')
+        .replace(/\b[Bb]and\s+([1-9](?:\.[05])?)\b(?![\d.]|\s*[–-]\s*\d)/g, (_, n) => bandChip(n));
+    }
+
+    const NEXT_STEP_RE = /^(?:#+\s*)?(?:\*\*)?(?:👉\s*)?(?:your\s+)?(?:next step|action step|today's task)s?(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*)$/i;
+    const ARROW_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+
+    function renderMarkdown(src) {
+      const lines = escapeHtml(src).replace(/\r/g, '').split('\n');
+      let html = '';
+      let list = null;      // 'ul' | 'ol'
+      let para = [];
+      let callout = null;   // array of lines while inside a "Next step" block
+      let table = [];
+
+      const flushPara = () => {
+        if (para.length) { html += `<p>${renderInline(para.join('<br>'))}</p>`; para = []; }
+      };
+      const closeList = () => { if (list) { html += `</${list}>`; list = null; } };
+      const flushCallout = () => {
+        if (!callout) return;
+        html += `<div class="callout"><div class="callout-icon">${ARROW_ICON}</div>`
+          + `<div><span class="callout-label">Your next step</span>`
+          + `<div class="callout-text">${renderInline(callout.join('<br>'))}</div></div></div>`;
+        callout = null;
+      };
+      const flushTable = () => {
+        if (!table.length) return;
+        const rows = table
+          .filter(r => !/^\|?\s*:?-{2,}/.test(r))
+          .map(r => r.replace(/^\||\|$/g, '').split('|').map(c => renderInline(c.trim())));
+        if (rows.length) {
+          const [head, ...body] = rows;
+          html += '<div class="table-wrap"><table><thead><tr>'
+            + head.map(c => `<th>${c}</th>`).join('')
+            + '</tr></thead><tbody>'
+            + body.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')
+            + '</tbody></table></div>';
+        }
+        table = [];
+      };
+      const flushAll = () => { flushPara(); closeList(); flushCallout(); flushTable(); };
+
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        const trimmed = line.trim();
+        let m;
+
+        if (!trimmed) { flushAll(); continue; }
+
+        if (trimmed.startsWith('|')) { flushPara(); closeList(); flushCallout(); table.push(trimmed); continue; }
+        flushTable();
+
+        if ((m = trimmed.match(NEXT_STEP_RE)) && !/^([-*•]|\d+[.)])\s/.test(trimmed)) {
+          flushAll();
+          callout = m[1] ? [m[1]] : [];
+          continue;
+        }
+        if (callout) { callout.push(trimmed.replace(/^[-*•]\s+/, '')); continue; }
+
+        if ((m = trimmed.match(/^(#{1,6})\s+(.*)$/))) {
+          flushAll();
+          html += `<h4 class="md-h">${renderInline(m[2].replace(/\*\*/g, ''))}</h4>`;
+          continue;
+        }
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) { flushAll(); html += '<hr>'; continue; }
+        if ((m = trimmed.match(/^&gt;\s?(.*)$/))) { flushAll(); html += `<blockquote>${renderInline(m[1])}</blockquote>`; continue; }
+
+        if ((m = line.match(/^(\s*)[-*•]\s+(.*)$/))) {
+          flushPara();
+          if (list !== 'ul') { closeList(); html += '<ul>'; list = 'ul'; }
+          html += `<li${m[1].length >= 2 ? ' class="sub"' : ''}>${renderInline(m[2])}</li>`;
+          continue;
+        }
+        if ((m = trimmed.match(/^(\d+)[.)]\s+(.*)$/))) {
+          flushPara();
+          if (list !== 'ol') { closeList(); html += `<ol style="counter-reset:md-n ${parseInt(m[1], 10) - 1};">`; list = 'ol'; }
+          html += `<li>${renderInline(m[2])}</li>`;
+          continue;
+        }
+
+        closeList();
+        para.push(trimmed);
+      }
+      flushAll();
+      return html;
     }
 
     function removeTyping(id) {
@@ -420,6 +1061,718 @@
       if (str == null) return '';
       return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
+
+    function escAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;');
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  PREPARATION PLAN
+    // ══════════════════════════════════════════════════════════════════════
+    const PLAN_KEY       = 'ielts_prep_plan';
+    const PLAN_SKILLS    = ['Listening', 'Reading', 'Writing', 'Speaking', 'Vocabulary', 'Grammar', 'Mock Test', 'Review'];
+    const DAY_TYPE_LABEL = { study: 'Study', test: 'Mock test', review: 'Review', rest: 'Rest', exam: 'Exam day' };
+    const SKILL_VAR      = {
+      Listening: '--sk-listening', Reading: '--sk-reading', Writing: '--sk-writing', Speaking: '--sk-speaking',
+      Vocabulary: '--sk-vocab', Grammar: '--sk-grammar', 'Mock Test': '--sk-mock', Review: '--sk-review',
+    };
+    const PLAN_INTENT_RE = /\b(study|preparation|prep|revision|ielts|exam)\s+(plan|schedule|timetable)\b|\b(make|build|create|give|need|want)\b.{0,30}\b(plan|schedule|timetable)\b/i;
+    const CAL_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+    const DL_ICON  = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+    const X_ICON   = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+    let plan = null;
+    try {
+      plan = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
+      if (!plan || !Array.isArray(plan.weeks) || !plan.profile) plan = null;
+    } catch (_) { plan = null; }
+    let planMode   = false;
+    let activeWeek = 0;
+
+    function savePlan() {
+      try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (_) {}
+    }
+
+    // ── Small helpers ──
+    const skillColor = s => `var(${SKILL_VAR[s] || '--sk-review'})`;
+    function fmtMin(m) {
+      m = Math.round(m || 0);
+      if (m < 60) return `${m} min`;
+      const h = Math.floor(m / 60), r = m % 60;
+      return r ? `${h}h ${r}m` : `${h}h`;
+    }
+    function fmtDate(iso, opts = { day: 'numeric', month: 'short' }) {
+      return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
+    }
+    function localISO(d = new Date()) {
+      const z = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+    }
+    function daysUntil(iso) {
+      return Math.round((new Date(`${iso}T00:00:00Z`) - new Date(`${localISO()}T00:00:00Z`)) / 86400000);
+    }
+    const dayMinutes  = d => d.sessions.reduce((a, s) => a + (Number(s.min) || 0), 0);
+    const weekMinutes = w => w.days.reduce((a, d) => a + dayMinutes(d), 0);
+    function planStats(p) {
+      let total = 0, mocks = 0, reviews = 0;
+      p.weeks.forEach(w => w.days.forEach(d => {
+        total += dayMinutes(d);
+        if (d.type === 'test') mocks++;
+        if (d.type === 'review') reviews++;
+      }));
+      return { weeks: p.weeks.length, total, avgWeek: Math.round(total / Math.max(p.weeks.length, 1)), mocks, reviews };
+    }
+
+    // ── Launcher bar + plan-mode chip ──
+    function updatePlanUI() {
+      const title = document.getElementById('planBarTitle');
+      const sub   = document.getElementById('planBarSub');
+      const btn   = document.getElementById('planBarBtn');
+      const row   = document.getElementById('planModeRow');
+      if (plan) {
+        const left = daysUntil(plan.profile.examDate);
+        title.textContent = plan.title;
+        sub.textContent = `${plan.weeks.length} weeks · Target Band ${plan.profile.targetBand} · `
+          + (left > 0 ? `${left} day${left === 1 ? '' : 's'} until your exam` : left === 0 ? 'Exam day: good luck!' : 'Exam date has passed');
+        btn.textContent = 'Open my plan';
+        btn.onclick = openPlanDrawer;
+        row.classList.remove('hidden');
+        row.classList.add('flex');
+      } else {
+        title.textContent = 'Preparation Plan';
+        sub.textContent = 'A day-by-day study schedule built around your exam date, free time and weak skills.';
+        btn.textContent = 'Build my plan';
+        btn.onclick = openPlanForm;
+        row.classList.add('hidden');
+        row.classList.remove('flex');
+        planMode = false;
+      }
+      const chip = document.getElementById('planModeChip');
+      chip.classList.toggle('on', planMode);
+      chip.setAttribute('aria-pressed', String(planMode));
+      document.getElementById('planModeLabel').textContent = planMode ? 'Plan edits on' : 'Plan edits off';
+      document.getElementById('planModeHint').textContent = planMode
+        ? 'Messages now change your plan, e.g. "move Speaking to weekends"'
+        : 'Turn on to change your plan by chatting';
+      document.getElementById('userInput').placeholder = planMode
+        ? 'Tell me how to change your plan…'
+        : 'Ask your IELTS question…';
+    }
+
+    function togglePlanMode(force) {
+      planMode = typeof force === 'boolean' ? force : !planMode;
+      updatePlanUI();
+    }
+
+    // ── Form ──
+    function fillPlanSelects() {
+      const cur = document.getElementById('pfCurrent');
+      if (cur.options.length) return;
+      const bandOpts = (from, to) => {
+        const out = [];
+        for (let b = from; b <= to; b += 0.5) out.push(b.toFixed(1));
+        return out;
+      };
+      cur.innerHTML = '<option value="">Not sure</option>' + bandOpts(3, 8.5).map(b => `<option value="${b}">Band ${b}</option>`).join('');
+      document.getElementById('pfTarget').innerHTML = bandOpts(5, 9).map(b => `<option value="${b}"${b === '7.0' ? ' selected' : ''}>Band ${b}</option>`).join('');
+      const timeOpts = [[0, 'No time'], [30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1.5 hours'], [120, '2 hours'], [180, '3 hours'], [240, '4+ hours']];
+      const timeHtml = sel => timeOpts.map(([v, l]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${l}</option>`).join('');
+      document.getElementById('pfWeekday').innerHTML = timeHtml(60);
+      document.getElementById('pfWeekend').innerHTML = timeHtml(120);
+      const exam = document.getElementById('pfExam');
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      const maxDate  = new Date(); maxDate.setDate(maxDate.getDate() + 365);
+      exam.min = localISO(tomorrow);
+      exam.max = localISO(maxDate);
+    }
+
+    function openPlanForm() {
+      fillPlanSelects();
+      const p = plan?.profile;
+      if (p) {
+        document.getElementById('pfCurrent').value = p.currentBand != null ? Number(p.currentBand).toFixed(1) : '';
+        document.getElementById('pfTarget').value  = Number(p.targetBand).toFixed(1);
+        document.getElementById('pfExam').value    = p.examDate;
+        // Pick the closest available option, in case a value isn't in the list
+        const setNearest = (id, v) => {
+          const sel  = document.getElementById(id);
+          const opts = [...sel.options].map(o => Number(o.value));
+          sel.value  = String(opts.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a));
+        };
+        setNearest('pfWeekday', Number(p.weekdayMinutes) || 0);
+        setNearest('pfWeekend', Number(p.weekendMinutes) || 0);
+        document.getElementById('pfConstraints').value = p.constraints || '';
+        document.querySelectorAll('input[name="pfType"]').forEach(i => { i.checked = i.value === p.testType; });
+        document.querySelectorAll('input[name="pfTime"]').forEach(i => { i.checked = i.value === p.studyTime; });
+        document.querySelectorAll('input[name="pfWeak"]').forEach(i => { i.checked = p.weakSkills.includes(i.value); });
+      }
+      document.getElementById('pfSubmit').textContent = plan ? 'Rebuild my plan' : 'Build my plan';
+      document.getElementById('pfError').classList.add('hidden');
+      closePlanDrawer();
+      document.getElementById('planModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => document.getElementById('pfExam').focus(), 50);
+    }
+
+    function closePlanForm() {
+      document.getElementById('planModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function submitPlanForm(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('pfError');
+      const showErr = msg => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+      const examDate = document.getElementById('pfExam').value;
+      const profile = {
+        currentBand:    document.getElementById('pfCurrent').value,
+        targetBand:     document.getElementById('pfTarget').value,
+        testType:       document.querySelector('input[name="pfType"]:checked')?.value || 'Academic',
+        examDate,
+        startDate:      localISO(),
+        weekdayMinutes: Number(document.getElementById('pfWeekday').value),
+        weekendMinutes: Number(document.getElementById('pfWeekend').value),
+        weakSkills:     [...document.querySelectorAll('input[name="pfWeak"]:checked')].map(i => i.value),
+        studyTime:      document.querySelector('input[name="pfTime"]:checked')?.value || 'Flexible',
+        constraints:    document.getElementById('pfConstraints').value.trim(),
+      };
+      if (!examDate) return showErr('Please choose your exam date.');
+      const left = daysUntil(examDate);
+      if (left < 1)   return showErr('Your exam date must be after today.');
+      if (left > 365) return showErr('Please choose an exam date within the next 12 months.');
+      if (profile.weekdayMinutes + profile.weekendMinutes === 0) return showErr('Please give yourself at least some study time each week.');
+      if (profile.currentBand && Number(profile.currentBand) >= Number(profile.targetBand)) {
+        return showErr('Your target band should be higher than your current band.');
+      }
+      if (plan && !confirm('Rebuilding replaces your current plan, including any edits you made. Continue?')) return;
+      closePlanForm();
+      generatePlan(profile);
+    }
+
+    // ── Generate ──
+    async function generatePlan(profile) {
+      if (busy) return;
+      const weak = profile.weakSkills.length ? ` My weak skills: ${profile.weakSkills.join(', ')}.` : '';
+      const ask  = `Build my preparation plan: ${profile.testType}, target Band ${profile.targetBand}`
+        + (profile.currentBand ? ` (currently Band ${profile.currentBand})` : '')
+        + `, exam on ${fmtDate(profile.examDate, { day: 'numeric', month: 'long', year: 'numeric' })}.${weak}`;
+
+      appendMessage('user', ask);
+      history.push({ role: 'user', content: ask });
+      persistHistory();
+      document.getElementById('suggestions').style.display = 'none';
+
+      setBusy(true);
+      const typingId = appendTyping('Building your plan… this can take up to a minute');
+      try {
+        const res = await fetch('/api/plan/generate', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ profile }),
+        });
+        removeTyping(typingId);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || `Server error ${res.status}`);
+        }
+        const data = await res.json();
+        plan = data.plan;
+        activeWeek = 0;
+        savePlan();
+
+        const st   = planStats(plan);
+        const note = `I've built your ${plan.title}: ${st.weeks} weeks, about ${fmtMin(st.avgWeek)} of study per week, `
+          + `${st.mocks} mock test day${st.mocks === 1 ? '' : 's'} and ${st.reviews} review day${st.reviews === 1 ? '' : 's'}. ${plan.summary}`;
+        history.push({ role: 'assistant', content: note, kind: 'plan' });
+        persistHistory();
+        planMode = true;
+        updatePlanUI();
+        appendMessage('plan');
+      } catch (err) {
+        removeTyping(typingId);
+        history.pop();
+        persistHistory();
+        appendMessage('error', err instanceof TypeError ? 'Cannot reach the server. Please check your connection and try again.' : err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // ── Revise via chat ──
+    async function revisePlan(text) {
+      appendMessage('user', text);
+      history.push({ role: 'user', content: text });
+      persistHistory();
+
+      setBusy(true);
+      const typingId = appendTyping('Updating your plan');
+      try {
+        const res = await fetch('/api/plan/revise', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ plan, instruction: text }),
+        });
+        removeTyping(typingId);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || `Server error ${res.status}`);
+        }
+        const data = await res.json();
+        if (data.changed) {
+          plan.weeks = data.weeks;
+          plan.updatedAt = new Date().toISOString();
+          savePlan();
+          updatePlanUI();
+          if (isDrawerOpen()) renderPlanDrawer();
+          appendMessage('agent', data.summary, { planLink: true });
+          history.push({ role: 'assistant', content: data.summary, kind: 'plan-update' });
+        } else {
+          appendMessage('agent', data.reply);
+          history.push({ role: 'assistant', content: data.reply });
+        }
+        persistHistory();
+      } catch (err) {
+        removeTyping(typingId);
+        history.pop();
+        persistHistory();
+        appendMessage('error', err instanceof TypeError ? 'Cannot reach the server. Please check your connection and try again.' : err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // ── Plan-ready card in the chat ──
+    function buildPlanCard() {
+      const div = document.createElement('div');
+      div.className = 'flex';
+      if (!plan) return div;
+      const st = planStats(plan);
+      div.innerHTML = `
+        <article class="agent-card">
+          ${AGENT_HEAD}
+          <div class="agent-body flex flex-col gap-4">
+            <div class="plan-card-head">
+              <div class="plan-card-icon">${CAL_ICON.replace(/13/g, '18')}</div>
+              <div class="min-w-0">
+                <span class="eyebrow">Preparation plan ready</span>
+                <h3 class="plan-card-title">${escapeHtml(plan.title)}</h3>
+              </div>
+            </div>
+            ${plan.summary ? `<p class="md">${escapeHtml(plan.summary)}</p>` : ''}
+            <div class="plan-stats">
+              <div class="plan-stat"><b>${st.weeks}</b><span>Weeks</span></div>
+              <div class="plan-stat"><b>${fmtMin(st.avgWeek)}</b><span>Per week</span></div>
+              <div class="plan-stat"><b>${st.mocks}</b><span>Mock tests</span></div>
+              <div class="plan-stat"><b>${st.reviews}</b><span>Review days</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn-gold" onclick="openPlanDrawer()">${CAL_ICON}Open my plan</button>
+              <button type="button" class="btn-ghost" onclick="downloadPlanPdf(this)">${DL_ICON}Download PDF</button>
+            </div>
+            <p class="plan-hint">Edit any session directly in the plan, or ask me here, e.g. <em>"move Speaking to weekends"</em> or <em>"I only have 1 hour on Mondays"</em>.</p>
+          </div>
+        </article>`;
+      return div;
+    }
+
+    // ── Plan panel ──
+    const isDrawerOpen = () => !document.getElementById('planDrawerWrap').classList.contains('hidden');
+
+    function openPlanDrawer() {
+      if (!plan) return openPlanForm();
+      renderPlanDrawer();
+      document.getElementById('planDrawerWrap').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePlanDrawer() {
+      document.getElementById('planDrawerWrap').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function changePlanViaChat() {
+      closePlanDrawer();
+      togglePlanMode(true);
+      document.getElementById('userInput').focus();
+    }
+
+    function deletePlan() {
+      if (!confirm('Delete your preparation plan? This cannot be undone.')) return;
+      plan = null;
+      try { localStorage.removeItem(PLAN_KEY); } catch (_) {}
+      closePlanDrawer();
+      updatePlanUI();
+    }
+
+    function renderPlanDrawer() {
+      const p    = plan.profile;
+      const st   = planStats(plan);
+      const left = daysUntil(p.examDate);
+      activeWeek = Math.min(Math.max(activeWeek, 0), plan.weeks.length - 1);
+      document.getElementById('planDrawer').innerHTML = `
+        <header class="drawer-head">
+          <div class="flex items-start gap-3">
+            <div class="flex-1 min-w-0">
+              <p class="week-label">Your preparation plan</p>
+              <h2 class="drawer-title">${escapeHtml(plan.title)}</h2>
+              <div class="drawer-meta">
+                ${p.currentBand != null ? `${bandChip(Number(p.currentBand).toFixed(1).replace('.0', ''))}<span style="color:var(--muted);">→</span>` : ''}
+                ${bandChip(String(p.targetBand))}
+                <span class="meta-pill">${CAL_ICON} Exam ${fmtDate(p.examDate, { day: 'numeric', month: 'short', year: 'numeric' })}${left > 0 ? ` · ${left} days left` : ''}</span>
+                <span class="meta-pill">${escapeHtml(p.testType)}</span>
+                <span class="meta-pill" id="drawerAvg">~${fmtMin(st.avgWeek)} / week</span>
+              </div>
+            </div>
+            <button type="button" class="icon-btn" onclick="closePlanDrawer()" aria-label="Close plan">${X_ICON.replace(/13/g, '16')}</button>
+          </div>
+          ${plan.summary ? `<p class="drawer-summary">${escapeHtml(plan.summary)}</p>` : ''}
+          ${plan.truncated ? `<p class="drawer-note">Your exam is more than 12 weeks away, so this plan covers the first 12 weeks. Rebuild it later for the final stretch.</p>` : ''}
+          <div class="drawer-actions">
+            <button type="button" class="btn-gold sm" onclick="downloadPlanPdf(this)">${DL_ICON}Download PDF</button>
+            <button type="button" class="btn-ghost sm" onclick="changePlanViaChat()">Change it via chat</button>
+            <button type="button" class="btn-ghost sm" onclick="openPlanForm()">Edit details &amp; rebuild</button>
+            <button type="button" class="btn-ghost sm" onclick="deletePlan()" style="color:var(--band-low);">Delete</button>
+          </div>
+        </header>
+        <nav class="week-tabs" id="weekTabs" aria-label="Weeks">${renderWeekTabs()}</nav>
+        <div class="drawer-body" id="weekView">${renderWeek(activeWeek)}</div>`;
+    }
+
+    function renderWeekTabs() {
+      return plan.weeks.map((w, i) => `
+        <button type="button" class="week-tab ${i === activeWeek ? 'active' : ''}" onclick="selectWeek(${i})" aria-current="${i === activeWeek}">
+          <span>Week ${i + 1}</span><small>${fmtMin(weekMinutes(w))}</small>
+        </button>`).join('');
+    }
+
+    function selectWeek(i) {
+      activeWeek = i;
+      document.getElementById('weekTabs').innerHTML = renderWeekTabs();
+      const view = document.getElementById('weekView');
+      view.innerHTML = renderWeek(i);
+      view.scrollTop = 0;
+      document.querySelector('.week-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    function refreshWeek() {
+      const view = document.getElementById('weekView');
+      const top  = view.scrollTop;
+      document.getElementById('weekTabs').innerHTML = renderWeekTabs();
+      view.innerHTML = renderWeek(activeWeek);
+      view.scrollTop = top;
+      const avg = document.getElementById('drawerAvg');
+      if (avg) avg.textContent = `~${fmtMin(planStats(plan).avgWeek)} / week`;
+    }
+
+    function renderWeek(w) {
+      const week  = plan.weeks[w];
+      const total = weekMinutes(week);
+      const bySkill = {};
+      week.days.forEach(d => d.sessions.forEach(s => { bySkill[s.skill] = (bySkill[s.skill] || 0) + (Number(s.min) || 0); }));
+      const skills = PLAN_SKILLS.filter(s => bySkill[s]);
+      const first = week.days[0].date, last = week.days[week.days.length - 1].date;
+      return `
+        <div class="week-head">
+          <div class="flex-1 min-w-0">
+            <p class="week-label">Week ${w + 1} · ${fmtDate(first)} – ${fmtDate(last)}</p>
+            <input class="cell week-focus" data-act="focus" value="${escAttr(week.focus)}" placeholder="Add a focus for this week" aria-label="Week focus" />
+          </div>
+          <span class="week-total">${fmtMin(total)}</span>
+        </div>
+        ${total ? `
+          <div class="skill-bar">${skills.map(s => `<span style="width:${(bySkill[s] / total) * 100}%;background:${skillColor(s)};" title="${s}: ${fmtMin(bySkill[s])}"></span>`).join('')}</div>
+          <div class="skill-legend">${skills.map(s => `<span><i style="background:${skillColor(s)};"></i>${s} ${fmtMin(bySkill[s])}</span>`).join('')}</div>` : ''}
+        <div class="day-list">${week.days.map((_, d) => renderDay(w, d)).join('')}</div>`;
+    }
+
+    function renderDay(w, d) {
+      const day = plan.weeks[w].days[d];
+      const at  = `data-d="${d}"`;
+      if (day.type === 'exam') {
+        return `
+          <section class="day-card type-exam">
+            <header class="day-head">
+              <div class="day-date"><span class="day-dow">${day.dow}</span><span class="day-num">${fmtDate(day.date)}</span></div>
+              <span class="type-badge type-exam">Exam day</span>
+            </header>
+            <p class="exam-note">Good luck! Arrive early with your ID, stay calm and trust your preparation.</p>
+          </section>`;
+      }
+      const mins = dayMinutes(day);
+      return `
+        <section class="day-card type-${day.type}">
+          <header class="day-head">
+            <div class="day-date"><span class="day-dow">${day.dow}</span><span class="day-num">${fmtDate(day.date)}</span></div>
+            <select class="type-select type-${day.type}" data-act="type" ${at} aria-label="Day type">
+              ${['study', 'test', 'review', 'rest'].map(t => `<option value="${t}"${t === day.type ? ' selected' : ''}>${DAY_TYPE_LABEL[t]}</option>`).join('')}
+            </select>
+            <span class="day-total">${mins ? fmtMin(mins) : ''}</span>
+          </header>
+          ${day.sessions.length ? `
+            <div class="session-list">
+              ${day.sessions.map((s, i) => `
+                <div class="session-row">
+                  <span class="sk-dot" style="background:${skillColor(s.skill)};"></span>
+                  <select class="cell sk-select" data-act="skill" ${at} data-s="${i}" aria-label="Skill">
+                    ${PLAN_SKILLS.map(k => `<option${k === s.skill ? ' selected' : ''}>${k}</option>`).join('')}
+                  </select>
+                  <label class="min-wrap"><input type="number" class="cell min-input" min="5" max="240" step="5" value="${Number(s.min) || 30}" data-act="min" ${at} data-s="${i}" aria-label="Minutes" />min</label>
+                  <input class="cell task-input" value="${escAttr(s.task)}" placeholder="What to do in this session" data-act="task" ${at} data-s="${i}" aria-label="Task" />
+                  <button type="button" class="del-btn" data-act="del" ${at} data-s="${i}" aria-label="Remove session">${X_ICON}</button>
+                </div>`).join('')}
+            </div>` : `<p class="rest-note">Rest day: recharge. Light English podcasts or reading are a bonus, not a must.</p>`}
+          <button type="button" class="add-session" data-act="add" ${at}>+ Add session</button>
+        </section>`;
+    }
+
+    // Direct editing (event delegation on the panel)
+    let planSaveTimer = null;
+    function savePlanSoon() {
+      clearTimeout(planSaveTimer);
+      planSaveTimer = setTimeout(savePlan, 300);
+    }
+
+    function handlePlanEdit(e) {
+      const el  = e.target.closest('[data-act]');
+      if (!el || !plan) return;
+      const act = el.dataset.act;
+      const week = plan.weeks[activeWeek];
+      if (act === 'focus') {
+        if (e.type === 'input') { week.focus = el.value.slice(0, 120); savePlanSoon(); }
+        return;
+      }
+      const day = week.days[Number(el.dataset.d)];
+      if (!day) return;
+      const s = el.dataset.s != null ? day.sessions[Number(el.dataset.s)] : null;
+
+      if (e.type === 'input') {
+        if (act === 'task' && s) { s.task = el.value.slice(0, 160); savePlanSoon(); }
+        return;
+      }
+      if (e.type === 'change') {
+        if (act === 'skill' && s) s.skill = el.value;
+        else if (act === 'min' && s) s.min = Math.min(Math.max(Math.round((Number(el.value) || 30) / 5) * 5, 5), 240);
+        else if (act === 'type') {
+          day.type = el.value;
+          if (day.type === 'rest') day.sessions = [];
+          else if (!day.sessions.length) {
+            day.sessions.push(day.type === 'test'
+              ? { skill: 'Mock Test', min: 165, task: 'Full timed mock test: Listening, Reading, Writing, Speaking' }
+              : { skill: day.type === 'review' ? 'Review' : (plan.profile.weakSkills[0] || 'Reading'), min: 30, task: '' });
+          }
+        } else return;
+        savePlan();
+        refreshWeek();
+        return;
+      }
+      if (e.type === 'click') {
+        if (act === 'add') {
+          day.sessions.push({ skill: plan.profile.weakSkills[0] || 'Reading', min: 30, task: '' });
+          if (day.type === 'rest') day.type = 'study';
+          savePlan();
+          refreshWeek();
+          const rows = document.querySelectorAll(`.task-input[data-d="${el.dataset.d}"]`);
+          rows[rows.length - 1]?.focus();
+        } else if (act === 'del' && s) {
+          day.sessions.splice(Number(el.dataset.s), 1);
+          if (!day.sessions.length) day.type = 'rest';
+          savePlan();
+          refreshWeek();
+        }
+      }
+    }
+
+    ['input', 'change', 'click'].forEach(t => document.getElementById('planDrawer').addEventListener(t, handlePlanEdit));
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('planModal').classList.contains('hidden')) closePlanForm();
+      else if (isDrawerOpen()) closePlanDrawer();
+    });
+
+    // ── PDF export (jsPDF loaded on demand) ──
+    const JSPDF_URL     = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+    const AUTOTABLE_URL = 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js';
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Could not load the PDF tools. Please check your connection and try again.'));
+        document.head.appendChild(s);
+      });
+    }
+
+    // Standard PDF fonts only cover Latin-1: normalise punctuation, drop the rest (e.g. emoji)
+    function pdfText(s) {
+      return String(s ?? '')
+        .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+        .replace(/[–—]/g, '-').replace(/…/g, '...').replace(/→/g, '->')
+        .replace(/[^\x00-\xFF]/g, '').trim();
+    }
+
+    async function downloadPlanPdf(btn) {
+      if (!plan) return;
+      const original = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Preparing PDF…'; }
+      try {
+        if (!window.jspdf) await loadScript(JSPDF_URL);
+        if (!window.jspdf.jsPDF.API.autoTable) await loadScript(AUTOTABLE_URL);
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        const W = doc.internal.pageSize.getWidth();
+        const H = doc.internal.pageSize.getHeight();
+        const M = 14;
+        const NAVY = [15, 30, 60], GOLD = [201, 149, 46], TEXT = [26, 26, 46], MUTED = [107, 114, 128];
+        const CREAM = [250, 247, 242], BORDER = [229, 224, 216], WHITE = [255, 255, 255];
+        const p  = plan.profile;
+        const st = planStats(plan);
+
+        // Header band
+        doc.setFillColor(...NAVY); doc.rect(0, 0, W, 30, 'F');
+        doc.setFillColor(...GOLD); doc.rect(0, 30, W, 1, 'F');
+        doc.setFont('times', 'bolditalic'); doc.setFontSize(20); doc.setTextColor(...GOLD);
+        doc.text('IELTS Lab', M, 14);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(238, 244, 255);
+        doc.text('PERSONAL PREPARATION PLAN', M, 21, { charSpace: 0.5 });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+        if (firstName) doc.text(pdfText(`Prepared for ${firstName}`), W - M, 14, { align: 'right' });
+        doc.setTextColor(...GOLD);
+        doc.text(`Created ${fmtDate(localISO(), { day: 'numeric', month: 'long', year: 'numeric' })}`, W - M, 21, { align: 'right' });
+
+        // Title + summary
+        let y = 44;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...NAVY);
+        doc.text(pdfText(plan.title), M, y);
+        y += 6;
+        if (plan.summary) {
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...TEXT);
+          const lines = doc.splitTextToSize(pdfText(plan.summary), W - 2 * M);
+          doc.text(lines, M, y + 1);
+          y += lines.length * 4.4 + 4;
+        }
+
+        // Key facts grid (2 rows × 4)
+        const facts = [
+          ['Target band', `Band ${p.targetBand}`],
+          ['Current band', p.currentBand != null ? `Band ${p.currentBand}` : 'Not sure'],
+          ['Exam date', fmtDate(p.examDate, { day: 'numeric', month: 'short', year: 'numeric' })],
+          ['Test type', p.testType],
+          ['Weekly study', `~${fmtMin(st.avgWeek)}`],
+          ['Mock test days', String(st.mocks)],
+          ['Weak skills', p.weakSkills.join(', ') || '-'],
+          ['Study time', p.studyTime],
+        ];
+        const gap = 3, bw = (W - 2 * M - 3 * gap) / 4, bh = 14;
+        facts.forEach(([label, value], i) => {
+          const x  = M + (i % 4) * (bw + gap);
+          const by = y + Math.floor(i / 4) * (bh + gap);
+          doc.setFillColor(...CREAM); doc.setDrawColor(...BORDER); doc.setLineWidth(0.2);
+          doc.roundedRect(x, by, bw, bh, 2, 2, 'FD');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(6.5); doc.setTextColor(...MUTED);
+          doc.text(label.toUpperCase(), x + 3, by + 5, { charSpace: 0.3 });
+          doc.setFontSize(9.5); doc.setTextColor(...NAVY);
+          doc.text(doc.splitTextToSize(pdfText(value), bw - 6)[0], x + 3, by + 10.5);
+        });
+        y += 2 * bh + gap + 6;
+
+        if (p.constraints) {
+          doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
+          const lines = doc.splitTextToSize(pdfText(`Your notes: ${p.constraints}`), W - 2 * M);
+          doc.text(lines, M, y);
+          y += lines.length * 4 + 4;
+        }
+
+        // Weeks
+        plan.weeks.forEach((w, i) => {
+          if (y > H - 60) { doc.addPage(); y = 20; }
+          const range = `${fmtDate(w.days[0].date)} - ${fmtDate(w.days[w.days.length - 1].date)}`;
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...GOLD);
+          doc.text(`WEEK ${i + 1}  ·  ${range.toUpperCase()}`, M, y, { charSpace: 0.4 });
+          doc.setTextColor(...MUTED);
+          doc.text(fmtMin(weekMinutes(w)), W - M, y, { align: 'right' });
+          y += 5.5;
+          if (w.focus) {
+            doc.setFontSize(11.5); doc.setTextColor(...NAVY);
+            doc.text(pdfText(w.focus), M, y);
+            y += 3;
+          }
+
+          doc.autoTable({
+            startY: y,
+            margin: { left: M, right: M, top: 18, bottom: 18 },
+            head: [['Day', 'Type', 'Sessions', 'Time']],
+            body: w.days.map(d => [
+              `${d.dow} ${fmtDate(d.date)}`,
+              DAY_TYPE_LABEL[d.type] || d.type,
+              d.type === 'exam' ? 'IELTS exam day - good luck!'
+                : d.sessions.length ? d.sessions.map(s => `${s.skill} (${s.min} min)${s.task ? ` - ${s.task}` : ''}`).join('\n')
+                : 'Rest',
+              dayMinutes(d) ? fmtMin(dayMinutes(d)) : '-',
+            ].map(pdfText)),
+            theme: 'plain',
+            styles: {
+              font: 'helvetica', fontSize: 8.5, textColor: TEXT, valign: 'top',
+              cellPadding: { top: 2.2, bottom: 2.2, left: 2.5, right: 2.5 },
+              lineColor: BORDER, lineWidth: { bottom: 0.2 },
+            },
+            headStyles: { fillColor: CREAM, textColor: MUTED, fontStyle: 'bold', fontSize: 7 },
+            columnStyles: {
+              0: { cellWidth: 24, fontStyle: 'bold', textColor: NAVY },
+              1: { cellWidth: 21 },
+              3: { cellWidth: 17, halign: 'right', fontStyle: 'bold', textColor: NAVY },
+            },
+            didParseCell: data => {
+              if (data.section !== 'body') return;
+              const d = w.days[data.row.index];
+              if (d.type === 'test')   { data.cell.styles.fillColor = [251, 244, 230]; if (data.column.index === 1) { data.cell.styles.textColor = GOLD; data.cell.styles.fontStyle = 'bold'; } }
+              if (d.type === 'review' && data.column.index === 1) data.cell.styles.textColor = [124, 92, 214];
+              if (d.type === 'rest')   data.cell.styles.textColor = MUTED;
+              if (d.type === 'exam')   { data.cell.styles.fillColor = NAVY; data.cell.styles.textColor = WHITE; data.cell.styles.fontStyle = 'bold'; }
+            },
+          });
+          y = doc.lastAutoTable.finalY + 10;
+        });
+
+        // Tips
+        if (plan.tips?.length) {
+          if (y > H - 50) { doc.addPage(); y = 20; }
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...GOLD);
+          doc.text('EXPERT TIPS', M, y, { charSpace: 0.4 });
+          y += 5;
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...TEXT);
+          plan.tips.forEach(t => {
+            const lines = doc.splitTextToSize(pdfText(t), W - 2 * M - 5);
+            if (y + lines.length * 4.3 > H - 18) { doc.addPage(); y = 20; }
+            doc.setFillColor(...GOLD); doc.rect(M + 0.5, y - 2.4, 1.6, 1.6, 'F');
+            doc.text(lines, M + 5, y);
+            y += lines.length * 4.3 + 2;
+          });
+        }
+
+        // Footer on every page
+        const pages = doc.getNumberOfPages();
+        for (let i = 1; i <= pages; i++) {
+          doc.setPage(i);
+          doc.setDrawColor(...BORDER); doc.setLineWidth(0.2); doc.line(M, H - 12, W - M, H - 12);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED);
+          doc.text('IELTS Lab · Personal Preparation Plan', M, H - 7);
+          doc.text(`Page ${i} of ${pages}`, W - M, H - 7, { align: 'right' });
+        }
+
+        doc.save(`IELTS-Lab-Preparation-Plan-${p.examDate}.pdf`);
+      } catch (err) {
+        appendMessage('error', err.message || 'Could not create the PDF. Please try again.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = original; }
+      }
+    }
+
+    // Replay saved conversation (after all renderers above are defined)
+    initChatHistory();
+    updatePlanUI();
   </script>
 
   <script src="/js/components.js"></script>
