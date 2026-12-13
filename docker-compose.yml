@@ -18,7 +18,7 @@ services:
       PGUSER: ielts_lab
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       DATABASE_SSL: "false"
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      JWT_SECRET:       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
     labels:
