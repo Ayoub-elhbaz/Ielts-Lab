@@ -90,6 +90,16 @@ async function initDB() {
     ALTER TABLE onboarding ADD COLUMN IF NOT EXISTS main_skill TEXT;
     ALTER TABLE onboarding ADD COLUMN IF NOT EXISTS ielts_reason TEXT;
     ALTER TABLE onboarding ADD COLUMN IF NOT EXISTS referral_source TEXT;
+    -- Sign-in tracking (admin user list)
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider TEXT DEFAULT 'email';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS login_count INTEGER DEFAULT 0;
+    CREATE INDEX IF NOT EXISTS users_created_at_idx ON users (created_at DESC);
+    -- Tokens ended by an explicit logout (kept until they would have expired anyway)
+    CREATE TABLE IF NOT EXISTS revoked_tokens (
+      token_hash TEXT PRIMARY KEY,
+      expires_at TIMESTAMPTZ NOT NULL
+    );
   `);
   console.log('[db] Schema ready');
 }
@@ -243,14 +253,73 @@ function verifyAuthToken(token) {
   } catch { return null; }
 }
 
-function requireAuth(req, res, next) {
+// ── Token revocation (logout) ────────────────────────────────────────────────
+// Tokens are stateless, so logout records the token's hash until it would have
+// expired. Falls back to memory when no database is configured (local dev).
+const revokedTokensMem = new Map(); // hash → expiresAt (ms)
+const tokenHash = token => crypto.createHash('sha256').update(token).digest('hex');
+
+function readBearerToken(req) {
   const authHeader = req.headers['authorization'];
-  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : req.headers['x-auth-token'];
-  if (!token) return res.status(401).json({ error: 'Authentication required. Please sign in.' });
+  return authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : req.headers['x-auth-token'];
+}
+
+async function revokeToken(token, payload) {
+  const hash = tokenHash(token);
+  revokedTokensMem.set(hash, payload.exp);
+  if (!db) return;
+  await db.query(
+    'INSERT INTO revoked_tokens (token_hash, expires_at) VALUES ($1, to_timestamp($2 / 1000.0)) ON CONFLICT DO NOTHING',
+    [hash, payload.exp],
+  );
+  // Housekeeping: drop rows for tokens that have expired anyway
+  db.query('DELETE FROM revoked_tokens WHERE expires_at < NOW()').catch(() => {});
+}
+
+async function isTokenRevoked(token) {
+  const hash = tokenHash(token);
+  if (revokedTokensMem.has(hash)) return true;
+  if (!db) return false;
+  const r = await db.query('SELECT 1 FROM revoked_tokens WHERE token_hash=$1', [hash]);
+  return r.rows.length > 0;
+}
+
+// Returns the token payload, or null for a missing / invalid / expired / revoked token.
+async function authenticate(req) {
+  const token = readBearerToken(req);
+  if (!token) return null;
   const payload = verifyAuthToken(token);
-  if (!payload) return res.status(401).json({ error: 'Session expired. Please sign in again.' });
-  req.userEmail = payload.email;
-  next();
+  if (!payload) return null;
+  if (await isTokenRevoked(token)) return null;
+  return { token, payload };
+}
+
+async function requireAuth(req, res, next) {
+  if (!readBearerToken(req)) return res.status(401).json({ error: 'Authentication required. Please sign in.' });
+  try {
+    const auth = await authenticate(req);
+    if (!auth) return res.status(401).json({ error: 'Session expired. Please sign in again.', session_expired: true });
+    req.userEmail = auth.payload.email;
+    next();
+  } catch (err) {
+    console.error('[auth] token check failed:', err.message);
+    res.status(503).json({ error: 'Could not check your session. Please try again.' });
+  }
+}
+
+// ── Admins ───────────────────────────────────────────────────────────────────
+// ADMIN_EMAILS: comma-separated list. Falls back to ADMIN_EMAIL (booking inbox).
+const ADMIN_EMAILS = new Set(
+  (process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || 'ayoub.elhebaze@gmail.com')
+    .split(',').map(e => e.trim().toLowerCase()).filter(Boolean),
+);
+const isAdminEmail = email => ADMIN_EMAILS.has(String(email || '').toLowerCase().trim());
+
+function requireAdmin(req, res, next) {
+  requireAuth(req, res, () => {
+    if (!isAdminEmail(req.userEmail)) return res.status(403).json({ error: 'Admins only.' });
+    next();
+  });
 }
 
 function safeErr(res, err, context, httpStatus = 502) {
@@ -312,6 +381,20 @@ app.use([
   '/api/vocab/upgrade',
   '/api/vocab/practice-check',
 ], aiLimiter);
+// Every AI feature (and report emails) requires a signed-in account
+app.use([
+  '/api/correct-essay',
+  '/api/correct-essay-v2',
+  '/api/ielts-expert',
+  '/api/plan/generate',
+  '/api/plan/revise',
+  '/api/mock/generate-question',
+  '/api/mock/grade',
+  '/api/reading/analyze',
+  '/api/vocab/upgrade',
+  '/api/vocab/practice-check',
+  '/api/send-report',
+], requireAuth);
 app.use('/api/auth/send-verification', emailLimiter);
 app.use('/api/auth/verify-code',       authLimiter);
 app.use('/api/b2b-inquiry',            emailLimiter);
@@ -676,6 +759,11 @@ app.post('/api/auth/verify-code', async (req, res) => {
     if (!db) throw new Error('Database unavailable');
     const precheck = await db.query('SELECT id FROM users WHERE email=$1', [emailKey]);
     const user = await getOrCreateUser(emailKey, record.name || null);
+    await db.query(
+      `UPDATE users SET last_login_at=NOW(), login_count=COALESCE(login_count,0)+1,
+         auth_provider=COALESCE(auth_provider,'email') WHERE id=$1`,
+      [user.id],
+    );
     const ob = await db.query('SELECT full_name FROM onboarding WHERE user_id=$1', [user.id]);
     const planInfo = await getUserPlan(emailKey);
     res.json({
@@ -693,16 +781,78 @@ app.post('/api/auth/verify-code', async (req, res) => {
   }
 });
 
-// POST /api/auth/login — issue session token for password/Google sign-in
-app.post('/api/auth/login', authLimiter, async (req, res) => {
-  const { email } = req.body;
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ error: 'Valid email required.' });
+// POST /api/auth/logout — revoke the current token so it can never be reused
+app.post('/api/auth/logout', async (req, res) => {
+  const token = readBearerToken(req);
+  const payload = token ? verifyAuthToken(token) : null;
+  if (payload) {
+    try { await revokeToken(token, payload); }
+    catch (err) { console.error('[logout] could not store revocation:', err.message); }
   }
-  const norm = email.toLowerCase().trim();
-  const user = await getOrCreateUser(norm, null).catch(() => null);
-  const planInfo = user ? await getUserPlan(norm).catch(() => null) : null;
-  res.json({ token: generateAuthToken(norm), plan: planInfo?.plan || 'free', credits: planInfo?.credits || 0 });
+  // Always succeed: the client has already cleared its session either way
+  res.json({ success: true });
+});
+
+// GET /api/auth/me — validate the stored session (used on page load)
+app.get('/api/auth/me', async (req, res) => {
+  try {
+    const auth = await authenticate(req);
+    if (!auth) return res.status(401).json({ error: 'Session expired. Please sign in again.', session_expired: true });
+    res.json({ email: auth.payload.email, admin: isAdminEmail(auth.payload.email) });
+  } catch (err) {
+    console.error('[auth/me]', err.message);
+    res.status(503).json({ error: 'Could not check your session. Please try again.' });
+  }
+});
+
+// GET /api/admin/users — admin-only list of accounts, newest first.
+// Query: since_today, since_week, since_month = ISO timestamps computed in the
+// admin's own timezone; range = all|today|week|month; q = search text.
+app.get('/api/admin/users', requireAdmin, async (req, res) => {
+  if (!db) return res.status(503).json({ error: 'Account storage is unavailable.' });
+  const iso = v => {
+    const d = new Date(String(v || ''));
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  };
+  const now = Date.now();
+  const since = {
+    today: iso(req.query.since_today) || new Date(now - 864e5).toISOString(),
+    week:  iso(req.query.since_week)  || new Date(now - 7 * 864e5).toISOString(),
+    month: iso(req.query.since_month) || new Date(now - 30 * 864e5).toISOString(),
+  };
+  const range = ['today', 'week', 'month'].includes(req.query.range) ? req.query.range : 'all';
+  const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+
+  try {
+    const counts = await db.query(`
+      SELECT COUNT(*)::int                                   AS total,
+             COUNT(*) FILTER (WHERE created_at >= $1)::int   AS today,
+             COUNT(*) FILTER (WHERE created_at >= $2)::int   AS week,
+             COUNT(*) FILTER (WHERE created_at >= $3)::int   AS month
+      FROM users`, [since.today, since.week, since.month]);
+
+    const params = [];
+    const where = [];
+    if (range !== 'all') { params.push(since[range]); where.push(`u.created_at >= $${params.length}`); }
+    if (q) {
+      params.push(`%${q.replace(/[\\%_]/g, m => '\\' + m)}%`);
+      where.push(`(u.email ILIKE $${params.length} OR u.name ILIKE $${params.length} OR o.full_name ILIKE $${params.length})`);
+    }
+    const users = await db.query(`
+      SELECT u.id, COALESCE(o.full_name, u.name) AS name, u.email,
+             COALESCE(u.auth_provider, 'email') AS provider,
+             u.created_at, u.last_login_at, COALESCE(u.login_count, 0) AS login_count,
+             (o.id IS NOT NULL) AS onboarded, o.country, o.target_band
+      FROM users u
+      LEFT JOIN onboarding o ON o.user_id = u.id
+      ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+      ORDER BY u.created_at DESC NULLS LAST, u.id DESC
+      LIMIT 1000`, params);
+
+    res.json({ counts: counts.rows[0], range, users: users.rows });
+  } catch (err) {
+    safeErr(res, err, 'admin-users', 503);
+  }
 });
 
 // GET /api/onboarding/status ──────────────────────────────────────────────────

@@ -949,6 +949,7 @@
   </style>
 
 
+  <script src="/js/auth-session.js" data-gate-clicks></script>
 </head>
 
 <body class="homepage-experience bg-[#F4F1EB] text-[#1C1C2E]">
@@ -2289,10 +2290,7 @@
       if (fab) fab.style.display = '';
     }
     function signOut() {
-      localStorage.removeItem('ielts_session');
-      localStorage.removeItem('ielts_auth_token');
-      localStorage.removeItem('ielts_onboarding_done');
-      window.location.replace('./login.html');
+      IELTSAuth.logout();
     }
 
     // ── Mobile nav ────────────────────────────────────────────────────────────

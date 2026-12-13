@@ -208,6 +208,7 @@
       }
     });
   </script>
+  <script src="/js/auth-session.js" data-protected></script>
 </head>
 <body>
 
@@ -386,7 +387,7 @@
     const firstName = (session.name || 'Student').split(' ')[0];
     const greetEl = document.getElementById('userGreeting');
     if (greetEl) greetEl.innerHTML = `Welcome, <span style="color:#a1a1aa">${firstName}</span>`;
-    function logout() { localStorage.removeItem('ielts_session'); window.location.replace('../IELTS-Lab.html'); }
+    function logout() { IELTSAuth.logout(); }
 
     // DATA
     const CAMBRIDGE_BOOKS = [

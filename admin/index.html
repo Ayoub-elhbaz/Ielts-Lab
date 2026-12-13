@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>IELTS Lab — Admin · Users</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold:        #C9952E;
+      --gold-light:  #DDB05A;
+      --gold-dim:    rgba(201,149,46,0.10);
+      --gold-border: rgba(201,149,46,0.25);
+      --navy:        #0f1e3c;
+      --navy-light:  #1a2f5a;
+      --cream:       #faf7f2;
+      --border:      #e5e0d8;
+      --muted:       #6b7280;
+      --text:        #1a1a2e;
+      --white:       #EEF4FF;
+      --blue:        #3A7BF7;
+      --ok:          #0f8a72;
+      --danger:      #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    .font-display { font-family: 'Satoshi', 'Plus Jakarta Sans', sans-serif; }
+    .mono { font-family: 'Space Mono', monospace; }
+    .topbar { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); color: var(--white); border-bottom: 2px solid var(--gold); }
+    .logo { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 1.5rem; color: var(--gold-light); }
+    .tag { font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; border: 1px solid rgba(221,176,90,0.4); color: var(--gold-light); }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 1px 2px rgba(15,30,60,0.04); }
+    .stat { text-align: left; padding: 16px 18px; cursor: pointer; transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.16,1,0.3,1); }
+    .stat:hover { border-color: var(--gold-border); box-shadow: 0 6px 18px -8px rgba(201,149,46,0.35); transform: translateY(-1px); }
+    .stat.active { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+    .stat-label { font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .stat-num { font-family: 'Satoshi', sans-serif; font-weight: 900; font-size: 2rem; line-height: 1.1; color: var(--navy); margin-top: 6px; }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; border: 1.5px solid var(--border); background: #fff; color: var(--navy); transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .btn:hover { border-color: var(--gold-border); box-shadow: 0 2px 8px rgba(201,149,46,0.12); }
+    .btn-light { background: transparent; color: var(--white); border-color: rgba(238,244,255,0.25); }
+    .btn-light:hover { border-color: var(--gold-light); }
+    .search { width: 100%; padding: 9px 12px 9px 34px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-size: 0.85rem; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .search:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,149,46,0.10); }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; background: #fdfcfa; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 11px 14px; font-size: 0.82rem; border-bottom: 1px solid #f1ede6; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #fdfbf7; }
+    .user-name { font-weight: 700; color: var(--navy); }
+    .user-email { color: var(--muted); font-size: 0.78rem; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 9999px; font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
+    .pv-email  { background: rgba(58,123,247,0.08); color: var(--blue); border: 1px solid rgba(58,123,247,0.2); }
+    .pv-google { background: rgba(220,38,38,0.06); color: var(--danger); border: 1px solid rgba(220,38,38,0.18); }
+    .pv-apple  { background: rgba(15,30,60,0.06); color: var(--navy); border: 1px solid rgba(15,30,60,0.18); }
+    .pv-other  { background: var(--cream); color: var(--muted); border: 1px solid var(--border); }
+    .new-badge { font-family: 'Space Mono', monospace; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.1em; padding: 1px 6px; border-radius: 4px; background: var(--gold); color: #fff; margin-left: 6px; vertical-align: 1px; }
+    .when { white-space: nowrap; }
+    .when small { display: block; color: var(--muted); font-size: 0.7rem; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .state { padding: 48px 20px; text-align: center; color: var(--muted); font-size: 0.875rem; }
+    .gate { max-width: 26rem; margin: 12vh auto; padding: 32px; text-align: center; }
+    @media (max-width: 720px) {
+      .hide-sm { display: none; }
+      td, th { padding: 10px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center gap-3 flex-wrap">
+      <a href="/IELTS-Lab.html" class="logo" style="text-decoration:none;">IELTS Lab</a>
+      <span class="tag">Admin</span>
+      <span class="flex-1"></span>
+      <span id="adminEmail" class="text-xs hide-sm" style="color:rgba(238,244,255,0.7);"></span>
+      <button type="button" class="btn btn-light" onclick="IELTSAuth.logout()">Sign out</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8">
+
+    <!-- Shown when the signed-in user is not an admin -->
+    <section id="gate" class="card gate hidden">
+      <p class="stat-label" style="color:var(--gold);">Restricted</p>
+      <h1 class="font-display text-2xl font-black mt-1" style="color:var(--navy);">Admins only</h1>
+      <p class="text-sm mt-2" style="color:var(--muted);" id="gateText">This page is only available to IELTS Lab admins.</p>
+      <a href="/IELTS-Lab.html" class="btn mt-5">Back to the site</a>
+    </section>
+
+    <section id="app" class="hidden">
+      <div class="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <p class="stat-label" style="color:var(--gold);">Users</p>
+          <h1 class="font-display text-3xl font-black" style="color:var(--navy);">Sign-ups</h1>
+          <p class="text-xs mt-1" style="color:var(--muted);">Newest first. "Today", "this week" and "this month" use your local time.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" class="btn" onclick="exportCsv()">Export CSV</button>
+          <button type="button" class="btn" onclick="load()">Refresh</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6" id="stats">
+        <button type="button" class="card stat" data-range="today"><div class="stat-label">New today</div><div class="stat-num" id="cToday">–</div><div class="stat-sub">since midnight</div></button>
+        <button type="button" class="card stat" data-range="week"><div class="stat-label">This week</div><div class="stat-num" id="cWeek">–</div><div class="stat-sub">since Monday</div></button>
+        <button type="button" class="card stat" data-range="month"><div class="stat-label">This month</div><div class="stat-num" id="cMonth">–</div><div class="stat-sub" id="monthLabel">since the 1st</div></button>
+        <button type="button" class="card stat" data-range="all"><div class="stat-label">All users</div><div class="stat-num" id="cTotal">–</div><div class="stat-sub">total accounts</div></button>
+      </div>
+
+      <div class="card mt-6 overflow-hidden">
+        <div class="flex items-center gap-3 p-4 flex-wrap" style="border-bottom:1px solid var(--border);">
+          <p class="font-display font-bold text-sm" style="color:var(--navy);" id="listTitle">All users</p>
+          <span class="mono text-xs" style="color:var(--muted);" id="listCount"></span>
+          <span class="flex-1"></span>
+          <div class="relative w-full sm:w-72">
+            <svg class="absolute" style="left:11px;top:50%;transform:translateY(-50%);color:var(--muted);" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="search" class="search" type="search" placeholder="Search name or email" aria-label="Search users" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Provider</th>
+                <th>Signed up</th>
+                <th>Last login</th>
+                <th class="hide-sm">Logins</th>
+                <th class="hide-sm">Profile</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="listState" class="state">Loading users…</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/auth-session.js" data-protected></script>
+  <script>
+    // ── Access: must be signed in; the server enforces admin rights on every call ──
+    const token = localStorage.getItem('ielts_auth_token');
+    if (!localStorage.getItem('ielts_session') || !token) {
+      window.location.replace('/login.html?next=' + encodeURIComponent('/admin/'));
+    }
+
+    let range = 'all';
+    let users = [];
+    let searchTimer = null;
+
+    function boundaries() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const week  = new Date(today); week.setDate(today.getDate() - ((today.getDay() + 6) % 7)); // Monday
+      const month = new Date(now.getFullYear(), now.getMonth(), 1);
+      return { since_today: today.toISOString(), since_week: week.toISOString(), since_month: month.toISOString() };
+    }
+
+    function showGate(text) {
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('gate').classList.remove('hidden');
+      if (text) document.getElementById('gateText').textContent = text;
+    }
+
+    async function load() {
+      const state = document.getElementById('listState');
+      state.textContent = 'Loading users…';
+      state.style.display = 'block';
+      const params = new URLSearchParams({ ...boundaries(), range, q: document.getElementById('search').value.trim() });
+      try {
+        const res = await fetch('/api/admin/users?' + params, { headers: { Authorization: 'Bearer ' + token } });
+        if (res.status === 401) return window.location.replace('/login.html?reason=expired&next=' + encodeURIComponent('/admin/'));
+        if (res.status === 403) return showGate();
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not load users.');
+        document.getElementById('gate').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        render(data);
+      } catch (err) {
+        document.getElementById('app').classList.remove('hidden');
+        state.textContent = err instanceof TypeError ? 'Cannot reach the server. Check your connection and refresh.' : err.message;
+      }
+    }
+
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function fmtDate(iso) {
+      if (!iso) return null;
+      const d = new Date(iso);
+      return {
+        date: d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }),
+        time: d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }),
+        rel:  relative(d),
+      };
+    }
+
+    function relative(d) {
+      const s = Math.round((Date.now() - d.getTime()) / 1000);
+      if (s < 60) return 'just now';
+      const m = Math.round(s / 60); if (m < 60) return `${m} min ago`;
+      const h = Math.round(m / 60); if (h < 24) return `${h} h ago`;
+      const days = Math.round(h / 24); if (days < 31) return `${days} day${days === 1 ? '' : 's'} ago`;
+      const mo = Math.round(days / 30); if (mo < 12) return `${mo} month${mo === 1 ? '' : 's'} ago`;
+      const y = Math.round(days / 365); return `${y} year${y === 1 ? '' : 's'} ago`;
+    }
+
+    function providerPill(p) {
+      const key = ['email', 'google', 'apple'].includes(p) ? p : 'other';
+      const label = { email: 'Email code', google: 'Google', apple: 'Apple' }[p] || esc(p);
+      return `<span class="pill pv-${key}">${label}</span>`;
+    }
+
+    const RANGE_TITLE = { all: 'All users', today: 'New today', week: 'New this week', month: 'New this month' };
+
+    function render(data) {
+      users = data.users || [];
+      const c = data.counts || {};
+      document.getElementById('cToday').textContent = c.today ?? 0;
+      document.getElementById('cWeek').textContent  = c.week ?? 0;
+      document.getElementById('cMonth').textContent = c.month ?? 0;
+      document.getElementById('cTotal').textContent = c.total ?? 0;
+      document.getElementById('monthLabel').textContent = 'since ' + new Date(boundaries().since_month).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+      document.querySelectorAll('.stat').forEach(b => b.classList.toggle('active', b.dataset.range === range));
+      document.getElementById('listTitle').textContent = RANGE_TITLE[range];
+      document.getElementById('listCount').textContent = `${users.length} shown`;
+
+      const dayAgo = Date.now() - 864e5;
+      document.getElementById('rows').innerHTML = users.map(u => {
+        const su = fmtDate(u.created_at);
+        const ll = fmtDate(u.last_login_at);
+        const isNew = u.created_at && new Date(u.created_at).getTime() >= dayAgo;
+        return `
+          <tr>
+            <td>
+              <div class="user-name">${esc(u.name || u.email.split('@')[0])}${isNew ? '<span class="new-badge">NEW</span>' : ''}</div>
+              <div class="user-email">${esc(u.email)}</div>
+            </td>
+            <td>${providerPill(u.provider)}</td>
+            <td class="when">${su ? `${su.date}<small>${su.rel}</small>` : '<span style="color:var(--muted)">–</span>'}</td>
+            <td class="when">${ll ? `${ll.date} · ${ll.time}<small>${ll.rel}</small>` : '<span style="color:var(--muted)">Not since tracking began</span>'}</td>
+            <td class="hide-sm mono">${u.login_count || 0}</td>
+            <td class="hide-sm">${u.onboarded
+              ? `<span class="dot" style="background:var(--ok)"></span> <span class="text-xs">Complete${u.target_band ? ` · target ${esc(u.target_band)}` : ''}</span>`
+              : `<span class="dot" style="background:var(--border)"></span> <span class="text-xs" style="color:var(--muted)">Not finished</span>`}</td>
+          </tr>`;
+      }).join('');
+
+      const state = document.getElementById('listState');
+      if (users.length) state.style.display = 'none';
+      else { state.style.display = 'block'; state.textContent = 'No users match this filter.'; }
+    }
+
+    function exportCsv() {
+      const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [['Name', 'Email', 'Provider', 'Signed up', 'Last login', 'Logins', 'Profile complete'].map(cell).join(',')]
+        .concat(users.map(u => [u.name, u.email, u.provider, u.created_at, u.last_login_at, u.login_count, u.onboarded ? 'yes' : 'no'].map(cell).join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ielts-lab-users-${range}-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById('stats').addEventListener('click', e => {
+      const b = e.target.closest('.stat');
+      if (!b) return;
+      range = b.dataset.range;
+      load();
+    });
+    document.getElementById('search').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(load, 300);
+    });
+
+    try {
+      const s = JSON.parse(localStorage.getItem('ielts_session') || '{}');
+      document.getElementById('adminEmail').textContent = s.email || '';
+    } catch (_) {}
+    if (token) load();
+  </script>
+</body>
+</html>

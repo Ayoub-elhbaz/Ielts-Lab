@@ -131,8 +131,12 @@ const IELTSLab = (() => {
   // ─── Auth helpers ───────────────────────────────────────────────────────────
 
   function logout(redirectTo) {
-    localStorage.removeItem('ielts_session');
-    window.location.replace(redirectTo || '/IELTS-Lab.html');
+    // Full sign-out lives in /js/auth-session.js (token revocation + storage cleanup)
+    if (window.IELTSAuth) return window.IELTSAuth.logout(redirectTo);
+    ['ielts_session', 'ielts_auth_token', 'ielts_email', 'ielts_onboarding_done']
+      .forEach(function (k) { localStorage.removeItem(k); });
+    try { sessionStorage.clear(); } catch (e) {}
+    window.location.replace(redirectTo || '/login.html?reason=signedout');
   }
 
   /**

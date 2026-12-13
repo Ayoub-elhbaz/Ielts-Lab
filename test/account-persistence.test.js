@@ -30,7 +30,7 @@ function response() {
 }
 
 function verification(db) {
-  return route("app.post('/api/auth/verify-code'", '// POST /api/auth/login', {
+  return route("app.post('/api/auth/verify-code'", '// POST /api/auth/logout', {
     db,
     crypto,
     codeAttempts: new Map(),

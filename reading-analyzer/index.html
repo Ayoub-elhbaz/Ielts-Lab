@@ -220,6 +220,7 @@
     ::-webkit-scrollbar-track { background: #0e0e12; }
     ::-webkit-scrollbar-thumb { background: #C49A2B; border-radius: 3px; }
   </style>
+  <script src="/js/auth-session.js" data-protected></script>
 </head>
 <body>
 
@@ -435,8 +436,7 @@
   })();
 
   function doLogout() {
-    localStorage.removeItem('ielts_session');
-    window.location.replace('../login.html');
+    IELTSAuth.logout();
   }
 
   // ── Question types ──────────────────────────────────────────────────────

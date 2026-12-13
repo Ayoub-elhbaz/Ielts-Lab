@@ -218,6 +218,12 @@
     }
     .msg.error { color: var(--error); }
     .msg.success { color: var(--success); }
+    .auth-notice {
+      display: none; margin-bottom: 1.25rem; padding: 0.75rem 1rem; border-radius: 8px;
+      font-size: 0.875rem; line-height: 1.5;
+      background: rgba(44,74,143,0.07); border: 1px solid rgba(44,74,143,0.2); color: var(--royal-blue);
+    }
+    .auth-notice.show { display: block; }
 
     /* Resend row */
     .resend-row {
@@ -322,6 +328,7 @@
 
     @media (max-width: 400px) { .panel-right { padding: 2rem 1.25rem; } }
   </style>
+  <script src="/js/auth-session.js"></script>
 </head>
 <body>
 <div class="page">
@@ -374,6 +381,8 @@
           <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchMode('signin')">Sign In</button>
           <button type="button" class="auth-tab" id="tabSignUp" onclick="switchMode('signup')">Create Account</button>
         </div>
+
+        <div class="auth-notice" id="authNotice" role="status"></div>
 
         <h1 class="step-heading" id="step1Heading">Welcome back</h1>
         <p class="step-sub" id="step1Sub">Enter your email and we'll send you a sign-in code. No password needed.</p>
@@ -525,7 +534,7 @@
         focus.focus();
       }, 100);
     } catch (err) {
-      errEl.textContent = err.message;
+      errEl.textContent = friendlyError(err);
     } finally {
       setBtn('sendBtn', false, 'Send code');
     }
@@ -561,9 +570,12 @@
       const storedName = getStoredName();
       const name = data.name || storedName || pendingEmail.split('@')[0];
 
-      // Save session
+      // Save session (and bring back this account's study data saved at logout)
+      if (!data.token) throw new Error('Sign-in did not complete. Please request a new code.');
       localStorage.setItem('ielts_session', JSON.stringify({ name, email: pendingEmail }));
-      if (data.token) localStorage.setItem('ielts_auth_token', data.token);
+      localStorage.setItem('ielts_auth_token', data.token);
+      localStorage.setItem('ielts_has_account', '1');
+      if (window.IELTSAuth) IELTSAuth.restoreUserData(pendingEmail);
 
       // Redirect to onboarding if not yet completed
       if (!data.onboarding_done) {
@@ -574,7 +586,7 @@
         window.location.replace(getRedirect());
       }
     } catch (err) {
-      errEl.textContent = err.message;
+      errEl.textContent = friendlyError(err);
       setBtn('verifyBtn', false, 'Sign in');
     }
   }
@@ -630,12 +642,34 @@
     setTimeout(() => document.getElementById('emailInput').focus(), 100);
   }
 
-  // If already logged in, skip login page
+  function friendlyError(err) {
+    if (err instanceof TypeError) return 'Cannot reach IELTS Lab. Check your connection and try again.';
+    return err.message || 'Something went wrong. Please try again.';
+  }
+
+  // Why the user is here (after logout or an expired session)
   (function() {
-    try {
-      const s = JSON.parse(localStorage.getItem('ielts_session'));
-      if (s && s.name) window.location.replace(getRedirect());
-    } catch {}
+    const reason = new URLSearchParams(window.location.search).get('reason');
+    const notes = {
+      signedout: 'You have been signed out. Sign in again with any account.',
+      expired:   'Your session has expired. Please sign in again to continue.',
+      required:  'Please sign in or create a free account to continue.',
+    };
+    const el = document.getElementById('authNotice');
+    if (notes[reason]) { el.textContent = notes[reason]; el.classList.add('show'); }
+    if (reason === 'required' && !localStorage.getItem('ielts_has_account')) switchMode('signup');
+  })();
+
+  // Already signed in with a valid token → skip the login page.
+  // A session without a token (or a rejected one) is cleared instead.
+  (async function() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem('ielts_session')); } catch {}
+    if (!s || !s.name) return;
+    const valid = window.IELTSAuth ? await IELTSAuth.validateSession() : true;
+    if (valid === false) return;  // expired: cleared, stay on the login page
+    if (valid === null) return;   // offline / server error: let the user sign in manually
+    window.location.replace(getRedirect());
   })();
 </script>
 </body>
