@@ -7,85 +7,148 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #F8F6F1;
+      /* Same palette as the homepage and login page */
+      --ink: #102F43;
+      --muted: #526773;
+      --faint: #9AABB3;
+      --line: #DCE7E2;
+      --paper: #F7F9F8;
       --white: #FFFFFF;
-      --text: #1C1C2E;
-      --muted: #4A5568;
-      --blue: #2C4A8F;
-      --blue-h: #1a3370;
-      --gold: #B8860B;
-      --border: #E2DDD5;
-      --success: #276749;
+      --teal: #2E9E82;
+      --teal-dark: #0F6E56;
+      --mint: #E8F7F3;
+      --halo: rgba(46,158,130,0.14);
+      --shadow: rgba(16,47,67,0.10);
       --error: #C53030;
+      --ease: cubic-bezier(0.16,1,0.3,1);
     }
-    html, body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    html, body {
+      min-height: 100vh; color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(ellipse 50% 40% at 100% 0%, var(--halo) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 35% at 0% 100%, rgba(46,158,130,0.08) 0%, transparent 70%),
+        var(--paper);
+      background-attachment: fixed;
+    }
 
-    .page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; }
+    .page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem 1.25rem; }
 
-    .card { width: 100%; max-width: 540px; background: var(--white); border-radius: 1.25rem; box-shadow: 0 8px 40px rgba(0,0,0,0.08); overflow: hidden; }
+    .card {
+      width: 100%; max-width: 560px; background: var(--white);
+      border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+      box-shadow: 0 1px 2px var(--shadow), 0 24px 56px -16px var(--shadow);
+    }
 
-    .card-header { background: #1C1C2E; padding: 1.75rem 2.5rem; display: flex; align-items: center; justify-content: space-between; }
-    .card-logo { font-family: 'Lora', serif; font-size: 1.3rem; font-weight: 700; color: #F8F6F1; }
-    .card-logo span { color: #B8860B; }
-    .card-progress-text { font-size: 0.75rem; color: rgba(255,255,255,0.4); letter-spacing: 0.08em; text-transform: uppercase; }
+    /* Header: logo + step counter + progress */
+    .card-header { padding: 1.5rem 2.5rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .logo { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
+    .logo-ielts { font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 600; letter-spacing: -0.5px; color: var(--ink); line-height: 1; }
+    .logo-lab { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--teal-dark); margin-left: 7px; }
+    .card-progress-text {
+      font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--teal-dark); background: var(--mint); padding: 5px 10px; border-radius: 99px; white-space: nowrap;
+    }
+    .progress-bar-wrap { height: 4px; margin: 0 2.5rem; background: var(--mint); border-radius: 99px; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--teal), var(--teal-dark)); transition: width 0.5s var(--ease); }
 
-    .progress-bar-wrap { height: 3px; background: rgba(255,255,255,0.08); }
-    .progress-bar { height: 100%; background: #B8860B; transition: width 0.4s cubic-bezier(0.16,1,0.3,1); }
-
-    .card-body { padding: 2.5rem; }
+    .card-body { padding: 2rem 2.5rem 2.5rem; }
 
     .step { display: none; }
-    .step.active { display: block; }
+    .step.active { display: block; animation: stepIn 0.4s var(--ease) both; }
+    @keyframes stepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-    .step-icon { width: 52px; height: 52px; background: rgba(44,74,143,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 1.25rem; }
-    .step-title { font-family: 'Lora', serif; font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; line-height: 1.3; }
-    .step-sub { font-size: 0.9375rem; color: var(--muted); margin-bottom: 1.75rem; line-height: 1.6; }
+    .step-icon {
+      width: 48px; height: 48px; border-radius: 14px; background: var(--mint); color: var(--teal-dark);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;
+    }
+    .step-icon svg { width: 24px; height: 24px; }
+    .step-title { font-family: 'Satoshi', 'Plus Jakarta Sans', sans-serif; font-size: 1.75rem; font-weight: 900; letter-spacing: -0.5px; color: var(--ink); margin-bottom: 0.35rem; line-height: 1.2; }
+    .step-sub { font-size: 0.95rem; color: var(--muted); margin-bottom: 1.75rem; line-height: 1.6; }
 
-    .field { margin-bottom: 1.1rem; }
-    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.1rem; }
+    .field { margin-bottom: 1.15rem; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.15rem; }
     @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 0.35rem; }
-    .opt { font-size: 0.8rem; color: #A0AEC0; font-weight: 400; margin-left: 0.3rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+    .opt { font-size: 0.8rem; color: var(--faint); font-weight: 400; margin-left: 0.3rem; }
+    .req { color: var(--teal-dark); margin-left: 2px; }
 
     input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select {
-      width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--border); border-radius: 0.5rem;
-      background: #fff; font-family: 'Source Sans 3', sans-serif; font-size: 0.9375rem;
-      color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; outline: none; appearance: none;
+      width: 100%; padding: 0.75rem 1rem; border: 1.5px solid var(--line); border-radius: 10px;
+      background: var(--white); font-family: inherit; font-size: 0.95rem;
+      color: var(--ink); transition: border-color 0.2s ease, box-shadow 0.2s ease; outline: none; appearance: none;
     }
-    input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(44,74,143,0.12); }
-    input::placeholder { color: #A0AEC0; }
-    input[readonly] { background: #F8F6F1; color: var(--muted); cursor: default; }
-    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A5568' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+    input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 4px var(--halo); }
+    input::placeholder { color: var(--faint); }
+    input[readonly] { background: var(--paper); color: var(--muted); cursor: default; }
+    input[readonly]:focus { border-color: var(--line); box-shadow: none; }
+    select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230F6E56' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
 
-    /* Skill chips */
+    /* Choice chips */
     .chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.9rem; border: 1.5px solid var(--border); border-radius: 2rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.15s; background: #fff; user-select: none; }
-    .chip:hover { border-color: var(--blue); color: var(--blue); }
-    .chip.selected { border-color: var(--blue); background: rgba(44,74,143,0.08); color: var(--blue); font-weight: 600; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.45rem; margin: 0;
+      padding: 0.5rem 0.95rem; border: 1.5px solid var(--line); border-radius: 99px;
+      font-size: 0.875rem; font-weight: 500; color: var(--muted); background: var(--white);
+      cursor: pointer; user-select: none; transition: all 0.2s ease;
+    }
+    .chip svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--faint); transition: color 0.2s ease; }
+    .chip:hover { border-color: var(--teal); color: var(--ink); }
+    .chip:hover svg { color: var(--teal); }
+    .chip.selected { border-color: var(--teal); background: var(--mint); color: var(--teal-dark); font-weight: 600; box-shadow: 0 0 0 3px var(--halo); }
+    .chip.selected svg { color: var(--teal-dark); }
     .chip input { display: none; }
 
     .btn-row { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
-    .btn-primary { flex: 1; padding: 0.875rem 1.5rem; background: var(--blue); color: #fff; border: none; border-radius: 0.5rem; font-family: 'Source Sans 3', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.15s; }
-    .btn-primary:hover { background: var(--blue-h); transform: translateY(-1px); }
+    .btn-primary {
+      flex: 1; padding: 0.9rem 1.5rem; background: var(--ink); color: var(--white); border: none; border-radius: 10px;
+      font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s var(--ease), box-shadow 0.2s ease;
+    }
+    .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(15,110,86,0.55); }
     .btn-primary:active { transform: translateY(0); }
-    .btn-primary:disabled { background: #A0AEC0; cursor: not-allowed; transform: none; }
-    .btn-back { padding: 0.875rem 1.25rem; background: transparent; color: var(--muted); border: 1.5px solid var(--border); border-radius: 0.5rem; font-family: 'Source Sans 3', sans-serif; font-size: 1rem; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
-    .btn-back:hover { border-color: #A0AEC0; color: var(--text); }
+    .btn-primary:disabled { background: var(--faint); cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-back {
+      padding: 0.9rem 1.25rem; background: var(--white); color: var(--muted); border: 1.5px solid var(--line); border-radius: 10px;
+      font-family: inherit; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .btn-back:hover { border-color: var(--ink); color: var(--ink); }
 
     .msg-error { font-size: 0.875rem; color: var(--error); min-height: 1.25rem; margin-top: 0.5rem; display: block; }
+    #signInFallback a { color: var(--teal-dark) !important; }
 
-    .success-screen { text-align: center; padding: 1rem 0; }
-    .success-icon { width: 72px; height: 72px; background: rgba(39,103,73,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem; }
-    .success-title { font-family: 'Lora', serif; font-size: 1.5rem; font-weight: 700; color: var(--success); margin-bottom: 0.5rem; }
-    .success-text { font-size: 0.9375rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.75rem; }
+    .success-screen { text-align: center; padding: 1rem 0 0.5rem; }
+    .success-icon {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--mint); color: var(--teal-dark);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;
+      box-shadow: 0 0 0 8px rgba(46,158,130,0.08);
+    }
+    .success-icon svg { width: 34px; height: 34px; }
+    .success-title { font-family: 'Satoshi', 'Plus Jakarta Sans', sans-serif; font-size: 1.75rem; font-weight: 900; letter-spacing: -0.5px; color: var(--ink); margin-bottom: 0.5rem; }
+    .success-text { font-size: 0.95rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.75rem; }
 
-    .card-footer { padding: 1rem 2.5rem; border-top: 1px solid var(--border); text-align: center; font-size: 0.8125rem; color: #A0AEC0; }
+    .card-footer {
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 1rem 2.5rem; border-top: 1px solid var(--line); background: var(--paper);
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .card-footer svg { width: 14px; height: 14px; color: var(--teal-dark); flex-shrink: 0; }
 
-    @media (max-width: 540px) { .card-body { padding: 2rem 1.5rem; } .card-footer { padding: 1rem 1.5rem; } }
+    @media (max-width: 540px) {
+      .page { justify-content: flex-start; padding: 1.25rem 0.75rem; }
+      .card-header { padding: 1.25rem 1.5rem 1rem; }
+      .progress-bar-wrap { margin: 0 1.5rem; }
+      .card-body { padding: 1.75rem 1.5rem 2rem; }
+      .card-footer { padding: 1rem 1.5rem; }
+      .step-title { font-size: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .step.active { animation: none; } }
   </style>
   <script src="/js/auth-session.js" data-protected></script>
 </head>
@@ -94,7 +157,7 @@
   <div class="card">
 
     <div class="card-header">
-      <div class="card-logo">IELTS <span>Lab</span></div>
+      <a class="logo" href="/"><span class="logo-ielts">IELTS</span><span class="logo-lab">LAB</span></a>
       <div class="card-progress-text" id="progressText">Step 1 of 3</div>
     </div>
     <div class="progress-bar-wrap">
@@ -105,13 +168,13 @@
 
       <!-- ── STEP 1: Personal info ── -->
       <div class="step active" id="step1">
-        <div class="step-icon">👋</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
         <div class="step-title">Nice to meet you</div>
         <p class="step-sub">Let's start with the basics.</p>
 
         <div class="field">
           <label for="fullName">Full name</label>
-          <input type="text" id="fullName" placeholder="e.g. Ayoub El Hebaze" autocomplete="name" autofocus />
+          <input type="text" id="fullName" placeholder="Your full name" autocomplete="name" autofocus />
         </div>
         <div class="field">
           <label for="emailDisplay">Email address</label>
@@ -136,13 +199,13 @@
 
       <!-- ── STEP 2: IELTS profile ── -->
       <div class="step" id="step2">
-        <div class="step-icon">🎯</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
         <div class="step-title">Your IELTS profile</div>
         <p class="step-sub">Help us understand where you are and where you want to go.</p>
 
         <div class="field-row">
           <div class="field" style="margin-bottom:0;">
-            <label for="currentBand">Current band score <span style="color:#C53030;">*</span></label>
+            <label for="currentBand">Current band score <span class="req" aria-label="required">*</span></label>
             <select id="currentBand">
               <option value="">Select…</option>
               <option value="Haven't taken it yet">Haven't taken it yet</option>
@@ -159,7 +222,7 @@
             </select>
           </div>
           <div class="field" style="margin-bottom:0;">
-            <label for="targetBand">Target band score <span style="color:#C53030;">*</span></label>
+            <label for="targetBand">Target band score <span class="req" aria-label="required">*</span></label>
             <select id="targetBand">
               <option value="">Select…</option>
               <option value="5.5">5.5</option>
@@ -187,13 +250,13 @@
         </div>
 
         <div class="field">
-          <label>Main skill to improve <span style="color:#C53030;">*</span></label>
+          <label>Main skill to improve <span class="req" aria-label="required">*</span></label>
           <div class="chip-group" id="skillChips">
-            <label class="chip"><input type="radio" name="skill" value="Listening" onchange="selectChip('skillChips',this)"> 🎧 Listening</label>
-            <label class="chip"><input type="radio" name="skill" value="Reading" onchange="selectChip('skillChips',this)"> 📖 Reading</label>
-            <label class="chip"><input type="radio" name="skill" value="Writing" onchange="selectChip('skillChips',this)"> ✍️ Writing</label>
-            <label class="chip"><input type="radio" name="skill" value="Speaking" onchange="selectChip('skillChips',this)"> 🎙️ Speaking</label>
-            <label class="chip"><input type="radio" name="skill" value="All skills" onchange="selectChip('skillChips',this)"> 🎯 All skills</label>
+            <label class="chip"><input type="radio" name="skill" value="Listening" onchange="selectChip('skillChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>Listening</label>
+            <label class="chip"><input type="radio" name="skill" value="Reading" onchange="selectChip('skillChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>Reading</label>
+            <label class="chip"><input type="radio" name="skill" value="Writing" onchange="selectChip('skillChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Writing</label>
+            <label class="chip"><input type="radio" name="skill" value="Speaking" onchange="selectChip('skillChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>Speaking</label>
+            <label class="chip"><input type="radio" name="skill" value="All skills" onchange="selectChip('skillChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>All skills</label>
           </div>
         </div>
 
@@ -206,18 +269,18 @@
 
       <!-- ── STEP 3: Goals & discovery ── -->
       <div class="step" id="step3">
-        <div class="step-icon">🌍</div>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></div>
         <div class="step-title">Almost done</div>
         <p class="step-sub">Two last quick questions.</p>
 
         <div class="field">
-          <label>Why do you need IELTS? <span style="color:#C53030;">*</span></label>
+          <label>Why do you need IELTS? <span class="req" aria-label="required">*</span></label>
           <div class="chip-group" id="reasonChips">
-            <label class="chip"><input type="radio" name="reason" value="Study abroad" onchange="selectChip('reasonChips',this)"> 🎓 Study abroad</label>
-            <label class="chip"><input type="radio" name="reason" value="Work visa" onchange="selectChip('reasonChips',this)"> 💼 Work visa</label>
-            <label class="chip"><input type="radio" name="reason" value="Immigration" onchange="selectChip('reasonChips',this)"> 🌐 Immigration</label>
-            <label class="chip"><input type="radio" name="reason" value="Professional registration" onchange="selectChip('reasonChips',this)"> 🏥 Professional reg.</label>
-            <label class="chip"><input type="radio" name="reason" value="Other" onchange="selectChip('reasonChips',this)"> Other</label>
+            <label class="chip"><input type="radio" name="reason" value="Study abroad" onchange="selectChip('reasonChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Study abroad</label>
+            <label class="chip"><input type="radio" name="reason" value="Work visa" onchange="selectChip('reasonChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Work visa</label>
+            <label class="chip"><input type="radio" name="reason" value="Immigration" onchange="selectChip('reasonChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Immigration</label>
+            <label class="chip"><input type="radio" name="reason" value="Professional registration" onchange="selectChip('reasonChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v6M9 11h6"/></svg>Professional registration</label>
+            <label class="chip"><input type="radio" name="reason" value="Other" onchange="selectChip('reasonChips',this)"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Other</label>
           </div>
         </div>
 
@@ -237,8 +300,8 @@
         </div>
 
         <span class="msg-error" id="err3"></span>
-        <div id="signInFallback" style="display:none;margin-top:0.5rem;font-size:0.875rem;color:#4A5568;">
-          <a href="./login.html" style="color:#2C4A8F;font-weight:600;text-decoration:underline;">Sign in again →</a>
+        <div id="signInFallback" style="display:none;margin-top:0.5rem;font-size:0.875rem;">
+          <a href="./login.html" style="font-weight:600;text-decoration:underline;">Sign in again →</a>
         </div>
         <div class="btn-row">
           <button class="btn-back" onclick="goStep(2)">← Back</button>
@@ -249,7 +312,7 @@
       <!-- ── SUCCESS ── -->
       <div class="step" id="stepDone">
         <div class="success-screen">
-          <div class="success-icon">✅</div>
+          <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
           <div class="success-title">You're all set!</div>
           <p class="success-text">Welcome to IELTS Lab. Your profile has been saved.<br/>Let's start improving your band score.</p>
           <button class="btn-primary" onclick="redirectToApp()" style="max-width:220px;margin:0 auto;display:block;">Go to IELTS Lab →</button>
@@ -259,7 +322,7 @@
     </div>
 
     <div class="card-footer" id="cardFooter">
-      Your information is private and never shared with third parties.
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your information is private and never shared with third parties.
     </div>
 
   </div>
