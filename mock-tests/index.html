@@ -17,12 +17,12 @@
   </script>
   <style>
     :root {
-      --gold: #c9a84c;
-      --gold-light: #DDB05A;
-      --gold-dim: rgba(201,168,76,0.10);
-      --gold-border: rgba(201,168,76,0.28);
-      --navy: #0d2b4e;
-      --navy-mid: #1a3c6e;
+      --gold: #2E9E82;
+      --gold-light: #4DBF9F;
+      --gold-dim: rgba(46,158,130,0.10);
+      --gold-border: rgba(46,158,130,0.28);
+      --navy: #102F43;
+      --navy-mid: #17445C;
       --white-ielts: #EEF4FF;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,10 +36,23 @@
     .nav-glass { background: rgba(9,9,11,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.06); }
     .nav-logo { display: flex; align-items: baseline; gap: 0; text-decoration: none; }
     .nl-ielts { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; letter-spacing: 1px; color: #EEF4FF; }
-    .nl-lab { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--gold); margin-left: 5px; filter: drop-shadow(0 0 6px rgba(201,149,46,0.5)); }
+    .nl-lab { font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--gold); margin-left: 5px; filter: drop-shadow(0 0 6px rgba(46,158,130,0.5)); }
 
     /* HERO */
     .hero-section { background: #ffffff; padding: 72px 24px 56px; border-bottom: 1px solid #e5e7eb; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 48px; align-items: center; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 32px; } }
+    .hero-steps { background: #F7F9F8; border: 1px solid #DCE7E2; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(16,47,67,0.06); }
+    .hs-title { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #0F6E56; margin-bottom: 14px; }
+    .hs-row { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid #DCE7E2; }
+    .hs-row:first-of-type { border-top: 0; }
+    .hs-num { width: 28px; height: 28px; border-radius: 9px; background: #E8F7F3; color: #0F6E56; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .hs-h { font-weight: 700; color: #102F43; font-size: 15px; }
+    .hs-p { color: #526773; font-size: 13px; line-height: 1.55; margin-top: 2px; }
+    html[data-theme="dark"] .hero-steps { background: #111113; border-color: #27272a; }
+    html[data-theme="dark"] .hs-row { border-color: #27272a; }
+    html[data-theme="dark"] .hs-h { color: #fafafa; }
+    html[data-theme="dark"] .hs-p { color: #a1a1aa; }
 
     /* FILTER BAR */
     .filter-bar { background: #ffffff; border-bottom: 1px solid #e5e7eb; position: sticky; top: 64px; z-index: 40; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
@@ -70,7 +83,7 @@
     .book-divider-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 
     /* Book cover */
-    .book-cover { background: linear-gradient(145deg, #0d2b4e 0%, #1a3c6e 100%); border-radius: 16px; padding: 28px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 190px; border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 8px 32px rgba(13,43,78,0.2); }
+    .book-cover { background: linear-gradient(145deg, #102F43 0%, #17445C 100%); border-radius: 16px; padding: 28px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 190px; border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 8px 32px rgba(13,43,78,0.2); }
 
     /* Book layout grid */
     .book-layout { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
@@ -83,19 +96,19 @@
     /* Test card */
     .test-card { background: #ffffff; border: 1.5px solid #e5e7eb; border-radius: 16px; padding: 18px; transition: transform 0.22s cubic-bezier(0.16,1,0.3,1), box-shadow 0.22s ease, border-color 0.22s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.04); position: relative; overflow: hidden; }
     .test-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: transparent; transition: background 0.22s; }
-    .test-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.09), 0 0 0 1px rgba(201,168,76,0.18); border-color: rgba(201,168,76,0.28); }
+    .test-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.09), 0 0 0 1px rgba(46,158,130,0.18); border-color: rgba(46,158,130,0.28); }
     .test-card:hover::before { background: var(--gold); }
 
     /* Practice card */
     .practice-card { background: #ffffff; border: 1.5px solid #e5e7eb; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
-    .practice-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.09); border-color: rgba(201,168,76,0.28); }
+    .practice-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.09); border-color: rgba(46,158,130,0.28); }
 
     /* Results card */
     .results-card { background: #ffffff; border: 1.5px solid #e5e7eb; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
 
     /* Buttons */
-    .btn-gold { background: var(--gold); color: #1a1a1a; border: none; border-radius: 9px; padding: 9px 16px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.03em; cursor: pointer; transition: all 0.2s; font-family: inherit; }
-    .btn-gold:hover { background: #b8943c; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(201,168,76,0.3); }
+    .btn-gold { background: var(--navy); color: #ffffff; border: none; border-radius: 9px; padding: 9px 16px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.03em; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .btn-gold:hover { background: #0F6E56; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(46,158,130,0.3); }
 
     /* Skill badge */
     .skill-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; background: #f3f4f6; color: #374151; }
@@ -153,9 +166,9 @@
     html[data-theme="dark"] main { background: #09090b !important; }
     html[data-theme="dark"] .section-heading { color: #f4f4f5 !important; }
     html[data-theme="dark"] .section-sub { color: #71717a !important; }
-    html[data-theme="dark"] .book-divider-line { background: linear-gradient(to right, rgba(201,168,76,0.22), transparent) !important; }
+    html[data-theme="dark"] .book-divider-line { background: linear-gradient(to right, rgba(46,158,130,0.22), transparent) !important; }
     html[data-theme="dark"] .test-card { background: rgba(17,17,19,0.85) !important; border-color: #1c1c1e !important; box-shadow: none !important; }
-    html[data-theme="dark"] .test-card:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.12) !important; border-color: rgba(201,168,76,0.28) !important; }
+    html[data-theme="dark"] .test-card:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(46,158,130,0.12) !important; border-color: rgba(46,158,130,0.28) !important; }
     html[data-theme="dark"] .card-book-label { color: var(--gold) !important; }
     html[data-theme="dark"] .card-test-title { color: #f4f4f5 !important; }
     html[data-theme="dark"] .card-taken { color: #52525b !important; }
@@ -217,13 +230,21 @@
 
   <!-- HERO -->
   <section class="hero-section">
-    <div class="max-w-6xl mx-auto">
-      <div class="label mb-4">AI-Powered Exam Simulation</div>
-      <h1 class="font-display font-black hero-h1" style="font-size:clamp(2.5rem,5vw,3.75rem);line-height:1.1;color:var(--navy);margin-bottom:16px;">IELTS Mock Tests</h1>
-      <p class="hero-sub" style="font-size:1rem;line-height:1.75;color:#6b7280;max-width:500px;">
-        AI-powered practice tests organized by Cambridge book and skill — updated regularly. Real timings, full band score feedback on every submission.
-      </p>
-      <a href="resources.html" style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);font-size:0.82rem;font-weight:700;padding:8px 18px;border-radius:999px;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(201,149,46,0.18)'" onmouseout="this.style.background='var(--gold-dim)'">📚 Browse all practice resources →</a>
+    <div class="max-w-6xl mx-auto hero-grid">
+      <div>
+        <div class="label mb-4">AI-Powered Exam Simulation</div>
+        <h1 class="font-display font-black hero-h1" style="font-size:clamp(2.5rem,5vw,3.75rem);line-height:1.1;color:var(--navy);margin-bottom:16px;">IELTS Mock Tests</h1>
+        <p class="hero-sub" style="font-size:1rem;line-height:1.75;color:#6b7280;max-width:500px;">
+          AI-powered practice tests organized by Cambridge book and skill — updated regularly. Real timings, full band score feedback on every submission.
+        </p>
+        <a href="resources.html" style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;background:var(--gold-dim);color:#0F6E56;border:1px solid var(--gold-border);font-size:0.82rem;font-weight:700;padding:8px 18px;border-radius:999px;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(46,158,130,0.18)'" onmouseout="this.style.background='var(--gold-dim)'">Browse all practice resources →</a>
+      </div>
+      <aside class="hero-steps" aria-label="How mock tests work">
+        <div class="hs-title">How it works</div>
+        <div class="hs-row"><span class="hs-num">1</span><div><div class="hs-h">Pick a test</div><div class="hs-p">Choose a full exam or a single skill from any Cambridge book.</div></div></div>
+        <div class="hs-row"><span class="hs-num">2</span><div><div class="hs-h">Work under real timing</div><div class="hs-p">The timer and question formats match test day.</div></div></div>
+        <div class="hs-row"><span class="hs-num">3</span><div><div class="hs-h">Get your band score</div><div class="hs-p">See your score with feedback on what to fix next.</div></div></div>
+      </aside>
     </div>
   </section>
 
@@ -241,10 +262,10 @@
         <div class="flex items-center gap-2 flex-nowrap overflow-x-auto pb-1 md:pb-0" style="-webkit-overflow-scrolling:touch;">
           <span class="text-xs font-medium filter-label" style="color:#9ca3af;white-space:nowrap;">Skills:</span>
           <button class="skill-pill active" id="pill-all" onclick="setSkillFilter('all')">All Skills</button>
-          <button class="skill-pill" id="pill-listening" onclick="setSkillFilter('listening')">🎧 Listening</button>
-          <button class="skill-pill" id="pill-reading" onclick="setSkillFilter('reading')">📖 Reading</button>
-          <button class="skill-pill" id="pill-writing" onclick="setSkillFilter('writing')">✏️ Writing</button>
-          <button class="skill-pill" id="pill-speaking" onclick="setSkillFilter('speaking')">🎤 Speaking</button>
+          <button class="skill-pill" id="pill-listening" onclick="setSkillFilter('listening')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="13" width="5" height="8" rx="2"/><rect x="17" y="13" width="5" height="8" rx="2"/></svg> Listening</button>
+          <button class="skill-pill" id="pill-reading" onclick="setSkillFilter('reading')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Z"/><path d="M12 5v15"/></svg> Reading</button>
+          <button class="skill-pill" id="pill-writing" onclick="setSkillFilter('writing')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="m16 3 5 5-12 12-6 1 1-6L16 3Z"/><path d="m13 6 5 5"/></svg> Writing</button>
+          <button class="skill-pill" id="pill-speaking" onclick="setSkillFilter('speaking')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg> Speaking</button>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
           <div class="select-wrap">
@@ -283,7 +304,7 @@
 
       <!-- No results -->
       <div id="noResults" style="display:none;text-align:center;padding:80px 0;">
-        <div style="font-size:2.5rem;margin-bottom:14px;">🔍</div>
+        <div style="color:var(--gold);display:flex;justify-content:center;margin-bottom:14px;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg></div>
         <div class="font-display font-bold no-results-title" style="font-size:1.1rem;color:var(--navy);margin-bottom:8px;">No tests match your filters</div>
         <p class="no-results-sub" style="font-size:0.875rem;color:#9ca3af;">Try adjusting the filters or search query above.</p>
       </div>
@@ -306,7 +327,7 @@
               3 academic passages with 40 mixed-format questions. True/False/Not Given, multiple choice, matching headings, sentence completion — scored instantly with detailed explanations.
             </p>
             <div class="practice-meta" style="display:flex;gap:14px;font-size:0.75rem;color:#9ca3af;margin-bottom:18px;">
-              <span>📖 60 min</span><span>❓ 40 questions</span><span>✅ Instant score</span>
+              <span>60 min</span><span>·</span><span>40 questions</span><span>·</span><span>Instant score</span>
             </div>
             <a href="academic-reading-test.html" class="btn-gold" style="text-decoration:none;display:block;text-align:center;width:100%;">Start Test →</a>
           </div>
@@ -437,15 +458,15 @@
           '4-writing-academic': 'cam17-t4-writing.html',
         } },
     ];
-    const SKILL_ICONS  = { listening: '🎧', reading: '📖', writing: '✏️', speaking: '🎤' };
+    const SKILL_ICONS  = { listening: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="13" width="5" height="8" rx="2"/><rect x="17" y="13" width="5" height="8" rx="2"/></svg>', reading: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Z"/><path d="M12 5v15"/></svg>', writing: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="m16 3 5 5-12 12-6 1 1-6L16 3Z"/><path d="m13 6 5 5"/></svg>', speaking: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>' };
     const SKILL_TIMES  = { listening: '30 min', reading: '60 min', writing: '60 min', speaking: '14 min' };
     const SKILL_LABELS = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };
     const SKILL_INFO   = {
-      listening: '🎧 30 minutes + 10 min transfer · Multiple choice, gap fill, short answer',
-      reading:   '📖 60 minutes · Multiple choice, True/False/NG, matching headings',
-      writing:   '✏️ 60 minutes · Task 1 (~20 min) + Task 2 (~40 min)',
-      speaking:  '🎤 11–14 minutes · Part 1, Part 2 (long turn), Part 3 (discussion)',
-      full:      '🧪 ~3 hours total · All 4 skills: Listening → Reading → Writing → Speaking',
+      listening: '30 minutes + 10 min transfer · Multiple choice, gap fill, short answer',
+      reading:   '60 minutes · Multiple choice, True/False/NG, matching headings',
+      writing:   '60 minutes · Task 1 (~20 min) + Task 2 (~40 min)',
+      speaking:  '11–14 minutes · Part 1, Part 2 (long turn), Part 3 (discussion)',
+      full:      '~3 hours total · All 4 skills: Listening → Reading → Writing → Speaking',
     };
 
     // FILTER STATE
@@ -498,7 +519,7 @@
         return `<span class="skill-badge" style="${dim}">${SKILL_ICONS[s]}</span>`;
       }).join('');
 
-      const timeStr  = skillMode ? `${SKILL_ICONS[skillMode]} ${SKILL_TIMES[skillMode]}` : '⏱ ~3 hours';
+      const timeStr  = skillMode ? `${SKILL_TIMES[skillMode]}` : '~3 hours';
       const onclickFn = skillMode ? `openSetup('single','${skillMode}',${book.num},${testNum})` : `openSetup('full',null,${book.num},${testNum})`;
 
       // Direct-link buttons for static test pages (reading + writing)
@@ -529,8 +550,8 @@
               <div class="font-display font-bold card-test-title" style="font-size:0.9375rem;color:var(--navy);">${book.num === 10 ? 'Listening Test ' : 'Full Test '}${testNum}</div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-              <div class="card-taken" style="font-size:0.7rem;color:#9ca3af;display:flex;align-items:center;gap:3px;white-space:nowrap;">⚡ ${taken} taken</div>
-              ${hasInstant ? `<span style="font-size:0.6rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(16,185,129,0.1);color:#059669;border:1px solid rgba(16,185,129,0.25);border-radius:4px;padding:2px 6px;">✅ Instant Results</span>` : ''}
+              <div class="card-taken" style="font-size:0.7rem;color:#9ca3af;display:${taken ? 'flex' : 'none'};align-items:center;gap:3px;white-space:nowrap;">${taken} taken</div>
+              ${hasInstant ? `<span style="font-size:0.6rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(16,185,129,0.1);color:#059669;border:1px solid rgba(16,185,129,0.25);border-radius:4px;padding:2px 6px;">Instant Results</span>` : ''}
             </div>
           </div>
           <div style="display:flex;gap:4px;margin-bottom:10px;">${skillBadges}</div>
@@ -565,10 +586,10 @@
             </div>
             <div class="book-layout">
               <div class="book-cover">
-                <div style="font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgba(201,168,76,0.6);margin-bottom:4px;">Cambridge</div>
+                <div style="font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgba(46,158,130,0.6);margin-bottom:4px;">Cambridge</div>
                 <div style="font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:600;color:#ffffff;line-height:1;margin-bottom:6px;">${book.num}</div>
                 <div style="font-size:0.7rem;color:rgba(255,255,255,0.45);margin-bottom:18px;">${book.year}</div>
-                <div style="padding:4px 12px;border-radius:100px;border:1px solid rgba(201,168,76,0.3);font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);">${typeLabel}</div>
+                <div style="padding:4px 12px;border-radius:100px;border:1px solid rgba(46,158,130,0.3);font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);">${typeLabel}</div>
               </div>
               <div class="tests-grid">
                 ${visibleTests.map(t => renderTestCard(book, t)).join('')}
@@ -651,7 +672,7 @@
       if (results.length === 0) {
         container.innerHTML = `
           <div class="practice-card empty-card" style="text-align:center;padding:48px 24px;">
-            <div style="font-size:2.5rem;margin-bottom:12px;">🧪</div>
+            <div style="color:var(--gold);display:flex;justify-content:center;margin-bottom:12px;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg></div>
             <div class="font-display font-bold empty-title" style="color:var(--navy);margin-bottom:6px;">No tests taken yet</div>
             <p class="empty-sub" style="font-size:0.875rem;color:#9ca3af;">Complete your first mock test to see scores here.</p>
           </div>`;
@@ -677,7 +698,7 @@
             <table class="results-table">
               <thead><tr>
                 <th>Date</th><th>Type</th>
-                <th>🎧 Listening</th><th>📖 Reading</th><th>✏️ Writing</th><th>🎤 Speaking</th>
+                <th>Listening</th><th>Reading</th><th>Writing</th><th>Speaking</th>
                 <th>Overall</th><th></th>
               </tr></thead>
               <tbody>${rows}</tbody>

@@ -590,7 +590,7 @@
     .teachers-scroll { padding:8px 4px 28px; gap:18px; }
     .teacher-card { border-radius:20px; padding:28px 24px; border-color:var(--page-line); background:var(--page-paper); box-shadow:0 6px 20px var(--page-shadow); transition:transform .25s var(--page-ease),box-shadow .25s ease; }
     .teacher-card:hover { transform:translateY(-5px); box-shadow:0 16px 28px var(--page-shadow); }
-    .book-btn { border-radius:10px; background:var(--page-ink); }
+    .book-cta { margin-top:auto; }
     #book-session { background:linear-gradient(135deg,var(--color-mint),var(--page-paper)) !important; }
     #book-session > div > .reveal:last-child { border:1px solid var(--page-line) !important; border-radius:24px !important; box-shadow:0 20px 50px var(--page-shadow); padding:34px !important; }
     .bs-input { border-color:var(--page-line) !important; border-radius:10px !important; padding:12px 14px !important; transition:box-shadow .25s ease,border-color .25s ease; }
@@ -725,18 +725,17 @@
       max-width:1440px; min-height:88px; margin:0 auto; padding:16px 40px;
       border-bottom:1px solid var(--page-line);
     }
-    .hero-brand { display:block; width:182px; max-width:100%; justify-self:start; }
-    .hero-brand svg { display:block; width:100%; height:auto; }
-    .hero-nav-links { display:flex; align-items:center; justify-content:center; gap:clamp(24px,2.2vw,36px); }
+    .hero-brand { justify-self:start; }
+        .hero-nav-links { display:flex; align-items:center; justify-content:center; gap:clamp(24px,2.2vw,36px); }
     .hero-nav-links a { color:var(--page-ink); font-size:16px; font-weight:600; white-space:nowrap; text-decoration:none; padding:12px 0; transition:color .2s ease; }
     .hero-nav-links a:hover { color:var(--color-teal-dark); }
     .hero-nav-actions { display:flex; align-items:center; justify-self:end; gap:12px; }
     .hero-nav-cta {
       display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px;
-      border-radius:12px; background:var(--page-ink); color:var(--color-white); font-size:15px; font-weight:700;
+      border-radius:10px; background:var(--page-ink); color:var(--color-white); font-size:15px; font-weight:600;
       white-space:nowrap; box-shadow:0 4px 10px var(--page-shadow); transition:transform .2s ease,box-shadow .2s ease;
     }
-    .hero-nav-cta:hover { transform:translateY(-2px); box-shadow:0 7px 16px var(--page-shadow); }
+    .hero-nav-cta:hover { transform:translateY(-1px); background:var(--color-teal-dark); box-shadow:0 8px 20px rgba(15,110,86,.22); }
     .hero-account { min-width:48px; min-height:48px; border-radius:12px; background:var(--page-ink); color:var(--color-white); font-weight:700; }
     .hero-menu-toggle { display:none; width:44px; height:44px; align-items:center; justify-content:center; border:1px solid var(--page-line); border-radius:12px; color:var(--page-ink); background:var(--color-white); }
     .hero-header a:focus-visible,.hero-header button:focus-visible,.hero-skill-row a:focus-visible,.hero-explore:focus-visible { outline:3px solid var(--color-teal-dark); outline-offset:5px; }
@@ -771,7 +770,7 @@
     }
     @media (max-width:1200px) {
       .hero-nav { gap:20px; padding-inline:24px; }
-      .hero-brand { width:150px; }
+      .hero-brand .logo-ielts { font-size:27px; }
       .hero-nav-links { gap:22px; }
       .hero-nav-links a { font-size:15px; }
       .hero-skill-row { width:calc(100% - 64px); gap:18px; }
@@ -787,7 +786,7 @@
     }
     @media (max-width:600px) {
       .hero-nav { padding:12px 16px; gap:12px; min-height:72px; }
-      .hero-brand { width:122px; }
+      .hero-brand .logo-ielts { font-size:24px; } .hero-brand .logo-lab { font-size:11px; letter-spacing:2px; }
       .hero-nav-actions { gap:8px; }
       .hero-nav-cta { padding:0 12px; min-height:44px; font-size:12px; }
       .hero-nav-links { left:16px; right:16px; }
@@ -800,7 +799,7 @@
       .hero-explore { margin-top:32px; }
     }
     @media (max-width:360px) {
-      .hero-brand { width:104px; }
+      .hero-brand .logo-ielts { font-size:22px; }
       .hero-nav-cta { padding-inline:9px; font-size:11px; }
       #hero-section .skill-card-cta { gap:8px; padding-inline:9px; font-size:13px; }
       .hero-skill-icon { flex-basis:30px; }
@@ -949,6 +948,37 @@
   </style>
 
 
+  <style>
+    /* ── Brand: one logo, one button system ── */
+    .brand-logo { display:inline-flex; align-items:baseline; gap:6px; text-decoration:none; line-height:1; white-space:nowrap; }
+    .brand-logo .logo-ielts { font-family:'Cormorant Garamond',serif; font-size:31px; font-weight:600; letter-spacing:.5px; color:var(--page-ink); }
+    .brand-logo .logo-lab { font-family:'Space Mono',monospace; font-size:12px; font-weight:700; letter-spacing:2.5px; color:var(--color-teal-dark); }
+    .brand-logo.on-dark .logo-ielts { color:#FFFFFF; }
+    .brand-logo.on-dark .logo-lab { color:#7FD9BF; }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      min-height:48px; padding:0 26px; border-radius:10px; border:1px solid transparent;
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif; font-size:15px; font-weight:600; line-height:1;
+      letter-spacing:0; text-transform:none; text-decoration:none; white-space:nowrap; cursor:pointer;
+      transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+    }
+    .btn:hover { transform:translateY(-1px); }
+    .btn:active { transform:translateY(0); }
+    .btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+    .btn-primary { background:var(--page-ink); color:#FFFFFF; box-shadow:0 4px 12px var(--page-shadow); }
+    .btn-primary:hover { background:var(--color-teal-dark); color:#FFFFFF; box-shadow:0 8px 20px rgba(15,110,86,.22); }
+    .btn-secondary { background:#FFFFFF; color:var(--page-ink); border-color:var(--page-line); }
+    .btn-secondary:hover { border-color:var(--color-teal); color:var(--color-teal-dark); }
+    .btn-light { background:#FFFFFF; color:var(--page-ink); }
+    .btn-light:hover { background:#E8F7F3; color:var(--color-teal-dark); }
+    .btn-block { width:100%; }
+    .btn svg { flex-shrink:0; }
+    .sn-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#E8F7F3; color:var(--color-teal-dark); margin-bottom:.8rem; }
+    .dp-link { display:flex; align-items:center; gap:.75rem; padding:.875rem 1.5rem; color:var(--page-ink); text-decoration:none; font-size:.9375rem; font-weight:500; transition:background .15s; }
+    .dp-link:hover { background:var(--page-paper); }
+    .dp-link svg { color:var(--color-teal-dark); }
+  </style>
+
   <script src="/js/auth-session.js" data-gate-clicks></script>
 </head>
 
@@ -959,11 +989,7 @@
   <section id="hero-section" class="reference-homepage" aria-labelledby="reference-heading">
     <header class="hero-header">
       <nav class="hero-nav" aria-label="Main navigation">
-        <a class="hero-brand" href="#" aria-label="IELTS Lab home">
-          <svg viewBox="239 20 182 42" role="img" aria-label="IELTS Lab">
-            <image href="images/homepage-reference-exact.png" width="1806" height="871"/>
-          </svg>
-        </a>
+        <a class="hero-brand brand-logo" href="#" aria-label="IELTS Lab home"><span class="logo-ielts">IELTS</span><span class="logo-lab">LAB</span></a>
         <div class="hero-nav-links" id="hero-nav-links">
           <a href="#skills" onclick="closeMobileNav()">Courses</a>
           <a href="guide/index.html">IELTS Guide</a>
@@ -1021,46 +1047,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ╔══════════════════════════════ TRUST STRIP ═════════════════════════╗ -->
-  <div class="py-10" style="background:var(--color-off-white);border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border)">
-    <div class="marquee-wrap">
-      <div class="marquee-inner inline-flex items-center gap-16">
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">BBC Learning English</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">British Council</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">Cambridge English</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">IDP Education</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">The Guardian Education</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">RMIT University</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">UCL Language Centre</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">QS World Rankings</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">BBC Learning English</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">British Council</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">Cambridge English</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">IDP Education</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">The Guardian Education</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">RMIT University</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">UCL Language Centre</span>
-        <span style="color:var(--color-teal)">·</span>
-        <span class="text-sm font-medium whitespace-nowrap" style="color:var(--color-navy)">QS World Rankings</span>
-        <span style="color:var(--color-teal)">·</span>
-      </div>
-    </div>
-  </div>
 
   <!-- ╔══════════════════════════════ PAIN POINTS ═════════════════════════╗ -->
   <section id="learning-gaps" class="py-20" style="background:var(--color-white)">
@@ -1200,10 +1186,9 @@
             <p id="mockCtaSubheadline" style="color:rgba(255,255,255,0.75);font-size:18px;line-height:1.6;margin:0 0 32px;"></p>
             <div id="mockCtaBullets" class="mock-bullet-grid" style="margin-bottom:40px;"></div>
             <div style="text-align:center;">
-              <a id="mockCtaBtn" href="https://ieltslab.io/mock-tests/index.html" class="mock-cta-btn-new"></a>
+              <a id="mockCtaBtn" href="https://ieltslab.io/mock-tests/index.html" class="btn btn-light"></a>
               <div style="margin-top:14px;">
                 <p id="mockCtaFootnote" style="color:rgba(255,255,255,0.45);font-size:13px;margin:0 0 4px;"></p>
-                <p style="color:rgba(255,255,255,0.5);font-size:13px;margin:0;">⭐⭐⭐⭐⭐ Taken by 18,000+ students</p>
               </div>
             </div>
           </div>
@@ -1221,7 +1206,7 @@
         subheadline: 'A timed mock test under real conditions exposes the exact gaps that daily practice sets never will.',
         bullets:     ['Your true band score under timed exam pressure', 'Which skill is dragging your overall band down', 'Exactly how far you are from your target band'],
         cta:         'Take the Full Mock Test',
-        footnote:    'No account needed — start in under 30 seconds.',
+        footnote:    'Free to start — sign in with just your email.',
       };
 
       function renderCopy(copy) {
@@ -1231,7 +1216,7 @@
 
         var ctaLabel = copy.cta || FALLBACK.cta;
         document.getElementById('mockCtaBtn').innerHTML =
-          ctaLabel + ' <i class="ti ti-arrow-right" style="font-size:18px;line-height:1;"></i>';
+          ctaLabel + ' →';
 
         var bullets   = (copy.bullets && copy.bullets.length === 3) ? copy.bullets : FALLBACK.bullets;
         var bulletsEl = document.getElementById('mockCtaBullets');
@@ -1379,14 +1364,10 @@
           </p>
 
           <div class="flex flex-wrap items-center gap-4">
-            <a href="writing-clinic/corrector.html"
-               class="inline-flex items-center px-7 py-3.5 font-medium text-sm hover-lift"
-               style="background:var(--color-teal);color:#FFFFFF;letter-spacing:0.02em;border-radius:8px;border:none;text-decoration:none;">
+            <a href="writing-clinic/corrector.html" class="btn btn-primary">
               Enter The Writing Clinic →
             </a>
-            <a href="#clinic-details"
-               class="inline-flex items-center px-7 py-3.5 font-medium text-sm transition-colors"
-               style="border:2px solid var(--color-navy);color:var(--color-navy);background:transparent;border-radius:8px;text-decoration:none;"
+            <a href="#clinic-details" class="btn btn-secondary"
                onclick="event.preventDefault();document.getElementById('clinic-details').scrollIntoView({behavior:'smooth'})">
               Learn More
             </a>
@@ -1400,10 +1381,10 @@
           <!-- Card 1: Gold — top-left, -3deg -->
           <div class="sn sn-1" style="background:#F5C518">
             <div class="sn-body">
-              <div style="font-size:2.25rem;margin-bottom:0.8rem;filter:drop-shadow(0 2px 3px rgba(27,43,75,0.18))">💰</div>
-              <div style="font-family:'Caveat',cursive;font-weight:700;font-size:1.65rem;color:var(--color-navy);margin-bottom:0.5rem;line-height:1.2">90% Cheaper</div>
+              <div class="sn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/></svg></div>
+              <div style="font-family:'Caveat',cursive;font-weight:700;font-size:1.65rem;color:var(--color-navy);margin-bottom:0.5rem;line-height:1.2">A Fraction of Tutor Fees</div>
               <p style="font-family:'Caveat',cursive;font-weight:400;font-size:1.1rem;line-height:1.6;color:var(--color-navy);opacity:0.85">
-                A human IELTS tutor charges $30–60 per essay review. Our AI examiner costs a fraction — unlimited feedback for less than a coffee.
+                A private tutor charges per essay. With the Writing Clinic you can submit, rewrite and resubmit as often as you need.
               </p>
             </div>
           </div>
@@ -1411,7 +1392,7 @@
           <!-- Card 2: Mint — top-right, +2.5deg -->
           <div class="sn sn-2" style="background:#B8F0D8">
             <div class="sn-body">
-              <div style="font-size:2.25rem;margin-bottom:0.8rem;filter:drop-shadow(0 2px 3px rgba(27,43,75,0.18))">⚡</div>
+              <div class="sn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
               <div style="font-family:'Caveat',cursive;font-weight:700;font-size:1.65rem;color:var(--color-navy);margin-bottom:0.5rem;line-height:1.2">Under 2 Minutes</div>
               <p style="font-family:'Caveat',cursive;font-weight:400;font-size:1.1rem;line-height:1.6;color:var(--color-navy);opacity:0.85">
                 No waiting days for tutor feedback. Get a full band score, line-by-line corrections, and a model answer in under 2 minutes.
@@ -1422,10 +1403,10 @@
           <!-- Card 3: Sky blue — center-bottom, -1.5deg -->
           <div class="sn sn-3" style="background:#C5DEFF">
             <div class="sn-body">
-              <div style="font-size:2.25rem;margin-bottom:0.8rem;filter:drop-shadow(0 2px 3px rgba(27,43,75,0.18))">🎯</div>
-              <div style="font-family:'Caveat',cursive;font-weight:700;font-size:1.65rem;color:var(--color-navy);margin-bottom:0.5rem;line-height:1.2">±0.3 Band Accuracy</div>
+              <div class="sn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+              <div style="font-family:'Caveat',cursive;font-weight:700;font-size:1.65rem;color:var(--color-navy);margin-bottom:0.5rem;line-height:1.2">Marked Like the Real Test</div>
               <p style="font-family:'Caveat',cursive;font-weight:400;font-size:1.1rem;line-height:1.6;color:var(--color-navy);opacity:0.85">
-                Trained on 48,000 real examiner-annotated scripts. Our model scores within 0.3 bands of certified human examiners.
+                Every essay is scored on the four official IELTS criteria, with the reason behind each band and what to fix first.
               </p>
             </div>
           </div>
@@ -1435,9 +1416,7 @@
 
       <!-- Bottom CTA -->
       <div class="reveal text-center mt-16 lg:mt-20">
-        <a href="writing-clinic/corrector.html"
-           class="inline-flex items-center px-8 py-4 font-medium text-sm hover-lift"
-           style="background:var(--color-teal);color:#FFFFFF;letter-spacing:0.02em;border-radius:8px;border:none;text-decoration:none;">
+        <a href="writing-clinic/corrector.html" class="btn btn-primary">
           Start Your Free Essay Review →
         </a>
       </div>
@@ -1556,7 +1535,7 @@
       </div>
 
       <div class="text-center mt-10 reveal d200">
-        <a href="login.html" class="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-semibold hover-lift" style="background:var(--color-teal);color:#FFFFFF;text-decoration:none;border-radius:8px;border:none;">
+        <a href="login.html" class="btn btn-primary">
           Get my essays corrected like this →
         </a>
         <div class="text-xs text-[#9CA3AF] mt-3">First essay free · No credit card required</div>
@@ -1744,7 +1723,7 @@
             </div>
             <h3 class="font-display font-bold text-2xl tracking-tight mb-3" style="color:var(--color-navy)">Reading</h3>
             <p class="text-sm leading-relaxed max-w-[46ch] mb-6" style="color:var(--color-slate)">
-              2,400+ authentic passage questions — Academic and General. Skimming and scanning drills, True/False/Not Given mastery, matching headings at speed. Timed conditions enforced from week three onward.
+              Full-length timed reading tests with every IELTS question type. Skimming and scanning drills, True/False/Not Given mastery, matching headings at speed. Timed conditions enforced from week three onward.
             </p>
             <div class="flex flex-wrap gap-2">
               <span class="skill-pill">T/F/NG strategies</span>
@@ -1786,7 +1765,7 @@
               <span class="text-xs font-medium" style="background:#E8F7F3;color:#0F6E56;border:1px solid var(--color-teal);border-radius:4px;padding:2px 8px">Skill 03</span>
             </div>
             <h3 class="font-display font-bold text-2xl tracking-tight mb-3" style="color:var(--color-navy)">Listening</h3>
-            <p class="text-sm leading-relaxed mb-5" style="color:var(--color-slate)">Native-speaker audio from British, Australian, and American accents. Section 1–4 question formats. Accent adaptation exercises reduce mishearing by an average 34%.</p>
+            <p class="text-sm leading-relaxed mb-5" style="color:var(--color-slate)">Native-speaker audio from British, Australian, and American accents. Section 1–4 question formats, with accent practice to train your ear for test day.</p>
             <div class="flex flex-wrap gap-2">
               <span class="skill-pill">Multi-accent</span>
               <span class="skill-pill">Sections 1–4</span>
@@ -1848,7 +1827,7 @@
           <div style="position:absolute;bottom:0;left:0;padding:24px;display:flex;flex-direction:column;gap:6px;z-index:2;">
             <span style="font-size:18px;font-weight:500;color:#ffffff;">Ayoub Elhebaze</span>
             <span style="font-size:13px;color:rgba(255,255,255,0.7);">CEO &amp; Founder · IELTS Lab</span>
-            <span style="font-size:12px;background:rgba(46,158,130,0.25);border:1px solid rgba(46,158,130,0.5);color:#2E9E82;border-radius:9999px;padding:4px 12px;display:inline-flex;width:fit-content;">🇲🇦 Teaching in Ho Chi Minh City, Vietnam</span>
+            <span style="font-size:12px;background:rgba(46,158,130,0.25);border:1px solid rgba(46,158,130,0.5);color:#2E9E82;border-radius:9999px;padding:4px 12px;display:inline-flex;width:fit-content;">Teaching in Ho Chi Minh City, Vietnam</span>
           </div>
         </div>
 
@@ -1952,13 +1931,12 @@
             <div class="text-xs font-medium mb-1" style="color:var(--color-teal)">CEO &amp; Founder of IELTS Lab</div>
             <div class="text-xs text-[#6B7280] mb-3">Writing &amp; Coherence</div>
             <div class="flex items-center gap-1.5 text-xs text-[#3D4451] mb-1.5">
-              <span>🇲🇦</span>
               <span>Morocco</span>
             </div>
             <div class="text-xs text-[#3D4451] mb-3">11 years experience</div>
             <div class="stars mb-1">★★★★★</div>
             <div class="text-xs text-[#3D4451] mb-4">4.9 / 5.0</div>
-            <button class="book-btn w-full" onclick="location.href='teachers/index.html'">Book a Session</button>
+            <button class="btn btn-primary btn-block book-cta" onclick="location.href='teachers/index.html'">Book a Session</button>
           </div>
 
           <!-- Teacher 2 -->
@@ -1967,13 +1945,12 @@
             <div class="font-display font-bold text-[#1C1C2E] text-base mb-0.5">Dr. Sarah Mitchell</div>
             <div class="text-xs font-medium mb-3" style="color:var(--color-teal)">Listening &amp; Vocabulary</div>
             <div class="flex items-center gap-1.5 text-xs text-[#3D4451] mb-1.5">
-              <span>🇬🇧</span>
               <span>United Kingdom</span>
             </div>
             <div class="text-xs text-[#3D4451] mb-3">8 years experience</div>
             <div class="stars mb-1">★★★★★</div>
             <div class="text-xs text-[#3D4451] mb-4">4.8 / 5.0</div>
-            <button class="book-btn w-full" onclick="location.href='teachers/index.html'">Book a Session</button>
+            <button class="btn btn-primary btn-block book-cta" onclick="location.href='teachers/index.html'">Book a Session</button>
           </div>
 
           <!-- Teacher 3 -->
@@ -1982,13 +1959,12 @@
             <div class="font-display font-bold text-[#1C1C2E] text-base mb-0.5">Dr. Mei Lin Zhao</div>
             <div class="text-xs font-medium mb-3" style="color:var(--color-teal)">Reading &amp; Test Strategy</div>
             <div class="flex items-center gap-1.5 text-xs text-[#3D4451] mb-1.5">
-              <span>🇸🇬</span>
               <span>Singapore</span>
             </div>
             <div class="text-xs text-[#3D4451] mb-3">13 years experience</div>
             <div class="stars mb-1">★★★★★</div>
             <div class="text-xs text-[#3D4451] mb-4">4.9 / 5.0</div>
-            <button class="book-btn w-full" onclick="location.href='teachers/index.html'">Book a Session</button>
+            <button class="btn btn-primary btn-block book-cta" onclick="location.href='teachers/index.html'">Book a Session</button>
           </div>
 
           <!-- Teacher 4 -->
@@ -1997,13 +1973,12 @@
             <div class="font-display font-bold text-[#1C1C2E] text-base mb-0.5">James O'Brien</div>
             <div class="text-xs font-medium mb-3" style="color:var(--color-teal)">Speaking &amp; Pronunciation</div>
             <div class="flex items-center gap-1.5 text-xs text-[#3D4451] mb-1.5">
-              <span>🇮🇪</span>
               <span>Ireland</span>
             </div>
             <div class="text-xs text-[#3D4451] mb-3">9 years experience</div>
             <div class="stars mb-1">★★★★★</div>
             <div class="text-xs text-[#3D4451] mb-4">4.8 / 5.0</div>
-            <button class="book-btn w-full" onclick="location.href='teachers/index.html'">Book a Session</button>
+            <button class="btn btn-primary btn-block book-cta" onclick="location.href='teachers/index.html'">Book a Session</button>
           </div>
 
         </div>
@@ -2012,10 +1987,7 @@
       <!-- Scroll CTA -->
       <div class="reveal d200 mt-10 flex justify-center">
         <a href="teachers/index.html"
-          class="flex items-center gap-2 text-sm font-medium transition-colors px-6 py-3"
-          style="border:2px solid var(--color-navy);color:var(--color-navy);background:transparent;border-radius:8px;text-decoration:none;"
-          onmouseover="this.style.background='var(--color-navy)';this.style.color='#FFFFFF'"
-          onmouseout="this.style.background='transparent';this.style.color='var(--color-navy)'">
+          class="btn btn-secondary">
           Meet All Experts &amp; Book →
         </a>
       </div>
@@ -2042,7 +2014,7 @@
 
         <!-- Success state -->
         <div id="bsSuccess" style="display:none;text-align:center;padding:1.5rem 0;">
-          <div style="font-size:2.5rem;margin-bottom:0.75rem">✅</div>
+          <div style="color:var(--color-teal-dark);display:flex;justify-content:center;margin-bottom:0.75rem"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
           <h3 class="font-display font-bold text-xl text-[#1C1C2E] mb-2">Request sent!</h3>
           <p class="text-[#3D4451] text-sm leading-relaxed">
             Check your inbox — we'll confirm your time slot and share payment details within a few hours.
@@ -2105,10 +2077,7 @@
               style="resize:vertical;line-height:1.6;"></textarea>
           </div>
 
-          <button type="submit" id="bsSubmitBtn"
-            style="width:100%;background:var(--color-teal);color:#FFFFFF;font-weight:700;border-radius:8px;padding:0.9rem 2rem;border:none;font-family:inherit;font-size:0.95rem;cursor:pointer;transition:background 0.2s;"
-            onmouseover="this.style.background='var(--color-teal-dark)'"
-            onmouseout="this.style.background='var(--color-teal)'">
+          <button type="submit" id="bsSubmitBtn" class="btn btn-primary btn-block">
             Book My Session →
           </button>
           <p style="text-align:center;font-size:0.75rem;color:var(--color-slate);margin-top:0.75rem;">
@@ -2154,12 +2123,7 @@
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-10 mb-16">
         <div class="col-span-2 md:col-span-1">
-          <div class="flex items-center gap-2 mb-4">
-            <div class="w-6 h-6 rounded-md flex items-center justify-center" style="background:var(--color-teal)">
-              <span class="font-display font-black text-xs" style="color:#FFFFFF">IL</span>
-            </div>
-            <span class="font-display font-black text-sm" style="color:#FFFFFF">IELTS<span style="color:#FFFFFF">Lab</span></span>
-          </div>
+          <a class="brand-logo on-dark mb-4" href="#" aria-label="IELTS Lab home"><span class="logo-ielts">IELTS</span><span class="logo-lab">LAB</span></a>
           <p class="text-xs leading-relaxed max-w-[28ch]" style="color:rgba(255,255,255,0.7)">IELTS preparation built on AI precision and examiner expertise.</p>
         </div>
         <div>
@@ -2344,7 +2308,7 @@
       gap: 0.4rem;
       padding: 14px 24px;
       border-radius: 999px;
-      background: #1B2B4B;
+      background: var(--page-ink);
       color: #fff;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       font-size: 0.7rem;
@@ -2373,7 +2337,7 @@
     }
   </style>
 
-  <a id="clinic-fab" href="writing-clinic/corrector.html">✍️ Try The Clinic</a>
+  <a id="clinic-fab" href="writing-clinic/corrector.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6L16 3Z"/><path d="m13 6 5 5"/></svg> Try the Clinic</a>
 
   <script>
     (function() {
@@ -2523,7 +2487,7 @@
         </div>
 
         <div class="success-state" id="b2bSuccess">
-          <div class="s-icon">✅</div>
+          <div class="s-icon" style="color:var(--color-teal-dark)"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
           <div class="s-title">Request received!</div>
           <div class="s-body">
             Check your inbox — we've sent a confirmation to your email.<br>
@@ -2709,20 +2673,20 @@
 <!-- ── User Dashboard Panel (body-level so no stacking context issues) ── -->
 <div id="dashboardBackdrop" onclick="closeDashboard()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99998;"></div>
 <div id="dashboardPanel" style="display:none;position:fixed;top:0;right:0;height:100vh;width:300px;max-width:90vw;background:#fff;z-index:99999;box-shadow:-8px 0 40px rgba(0,0,0,0.18);flex-direction:column;font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
-  <div style="background:#1C1C2E;padding:1.5rem;display:flex;align-items:center;gap:1rem;">
+  <div style="background:var(--page-ink);padding:1.5rem;display:flex;align-items:center;gap:1rem;">
     <div id="dpAvatar" style="width:46px;height:46px;border-radius:50%;background:var(--color-teal);display:flex;align-items:center;justify-content:center;font-family:'Satoshi',sans-serif;font-size:1rem;font-weight:700;color:#FFFFFF;flex-shrink:0;"></div>
     <div style="min-width:0;">
       <div id="dpName" style="font-weight:600;color:#F8F6F1;font-size:0.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
       <div id="dpEmail" style="font-size:0.75rem;color:rgba(255,255,255,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
     </div>
-    <button onclick="closeDashboard()" style="margin-left:auto;background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.6);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✕</button>
+    <button onclick="closeDashboard()" style="margin-left:auto;background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.6);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div style="flex:1;overflow-y:auto;padding:1rem 0;">
-    <a href="writing-clinic/index.html" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1.5rem;color:#1C1C2E;text-decoration:none;font-size:0.9375rem;font-weight:500;transition:background 0.15s;" onmouseover="this.style.background='#F8F6F1'" onmouseout="this.style.background=''"><span style="font-size:1.1rem;">✍️</span> Writing Clinic</a>
-    <a href="writing-clinic/chat.html" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1.5rem;color:#1C1C2E;text-decoration:none;font-size:0.9375rem;font-weight:500;transition:background 0.15s;" onmouseover="this.style.background='#F8F6F1'" onmouseout="this.style.background=''"><span style="font-size:1.1rem;">🤖</span> IELTS Expert Chat</a>
-    <a href="mock-tests/index.html" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1.5rem;color:#1C1C2E;text-decoration:none;font-size:0.9375rem;font-weight:500;transition:background 0.15s;" onmouseover="this.style.background='#F8F6F1'" onmouseout="this.style.background=''"><span style="font-size:1.1rem;">📝</span> Mock Tests</a>
-    <a href="guide/index.html" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1.5rem;color:#1C1C2E;text-decoration:none;font-size:0.9375rem;font-weight:500;transition:background 0.15s;" onmouseover="this.style.background='#F8F6F1'" onmouseout="this.style.background=''"><span style="font-size:1.1rem;">📚</span> IELTS Guide</a>
-    <a href="pricing.html" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1.5rem;color:#1C1C2E;text-decoration:none;font-size:0.9375rem;font-weight:500;transition:background 0.15s;" onmouseover="this.style.background='#F8F6F1'" onmouseout="this.style.background=''"><span style="font-size:1.1rem;">💳</span> Upgrade Plan</a>
+    <a href="writing-clinic/index.html" class="dp-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6L16 3Z"/><path d="m13 6 5 5"/></svg> Writing Clinic</a>
+    <a href="writing-clinic/chat.html" class="dp-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg> IELTS Expert Chat</a>
+    <a href="mock-tests/index.html" class="dp-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg> Mock Tests</a>
+    <a href="guide/index.html" class="dp-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Z"/><path d="M12 5v15"/></svg> IELTS Guide</a>
+    <a href="pricing.html" class="dp-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg> Upgrade Plan</a>
   </div>
   <div style="padding:1rem 1.5rem;border-top:1px solid #E2DDD5;">
     <button onclick="signOut()" style="width:100%;padding:0.75rem 1rem;background:#fff;border:1.5px solid #E2DDD5;border-radius:0.5rem;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9375rem;font-weight:600;color:#C53030;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;transition:border-color 0.2s,background 0.2s;" onmouseover="this.style.background='#fff5f5';this.style.borderColor='#C53030'" onmouseout="this.style.background='#fff';this.style.borderColor='#E2DDD5'">

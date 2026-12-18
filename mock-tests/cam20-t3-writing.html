@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <script>tailwind.config={theme:{extend:{fontFamily:{display:['Satoshi','Plus Jakarta Sans','system-ui','sans-serif'],sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
   <style>
-    :root{--gold:#C9952E;--gold-light:#DDB05A;--gold-dim:rgba(201,149,46,0.10);--gold-border:rgba(201,149,46,0.22);--white:#EEF4FF;}
+    :root{--gold:#2E9E82;--gold-light:#4DBF9F;--gold-dim:rgba(46,158,130,0.10);--gold-border:rgba(46,158,130,0.22);--white:#EEF4FF;}
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
     html{background:#09090b;color:#fafafa;}
     body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
@@ -21,9 +21,9 @@
     ::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:#09090b;} ::-webkit-scrollbar-thumb{background:#3f3f46;border-radius:3px;}
     .nav-glass{background:rgba(9,9,11,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.04);}
     .nl-ielts{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;letter-spacing:1px;color:var(--white);}
-    .nl-lab{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:3px;color:var(--gold);margin-left:5px;filter:drop-shadow(0 0 6px rgba(201,149,46,0.5));}
+    .nl-lab{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:3px;color:var(--gold);margin-left:5px;filter:drop-shadow(0 0 6px rgba(46,158,130,0.5));}
     .progress-bar{height:3px;background:#18181b;position:fixed;top:64px;left:0;right:0;z-index:40;}
-    .progress-fill{height:100%;background:linear-gradient(to right,var(--gold),#DDB05A);transition:width 1s linear;width:0%;}
+    .progress-fill{height:100%;background:linear-gradient(to right,var(--gold),#4DBF9F);transition:width 1s linear;width:0%;}
     .timer-box{background:rgba(17,17,19,0.95);border:1px solid #1c1c1e;border-radius:0.75rem;padding:10px 18px;font-family:'Space Mono',monospace;font-size:1.25rem;font-weight:700;color:#fafafa;letter-spacing:2px;box-shadow:0 4px 20px rgba(0,0,0,0.4);}
     .timer-box.warning{color:#fbbf24;border-color:rgba(251,191,36,0.3);}
     .timer-box.critical{color:#f87171;border-color:rgba(248,113,113,0.3);animation:pulse 1s ease-in-out infinite;}
@@ -33,27 +33,27 @@
     .answer-area:focus{outline:none;border-color:var(--gold-border);}
     .word-counter{font-size:0.75rem;font-family:'Space Mono',monospace;}
     .word-counter.under{color:#71717a;} .word-counter.ok{color:#4ade80;} .word-counter.good{color:var(--gold);}
-    .btn-gold{background:linear-gradient(135deg,var(--gold) 0%,#a8741f 100%);color:#05081A;border:none;border-radius:0.5rem;padding:12px 32px;font-size:0.875rem;font-weight:700;letter-spacing:0.04em;cursor:pointer;transition:all 0.25s ease;box-shadow:0 0 20px rgba(201,149,46,0.25);}
-    .btn-gold:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(201,149,46,0.45);}
+    .btn-gold{background:linear-gradient(135deg,var(--gold) 0%,#0F6E56 100%);color:#05081A;border:none;border-radius:0.5rem;padding:12px 32px;font-size:0.875rem;font-weight:700;letter-spacing:0.04em;cursor:pointer;transition:all 0.25s ease;box-shadow:0 0 20px rgba(46,158,130,0.25);}
+    .btn-gold:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(46,158,130,0.45);}
     .submit-overlay{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(9,9,11,0.97);}
     .submit-overlay.hidden{display:none;}
     @keyframes spin{to{transform:rotate(360deg)}}
     .spinner{width:40px;height:40px;border:3px solid #27272a;border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;}
-    .task-prompt{margin-bottom:1.25rem;padding:1rem 1.25rem;border-radius:0.875rem;border-left:3px solid var(--gold);background:rgba(201,149,46,0.06);}
+    .task-prompt{margin-bottom:1.25rem;padding:1rem 1.25rem;border-radius:0.875rem;border-left:3px solid var(--gold);background:rgba(46,158,130,0.06);}
     .task-prompt .intro{font-size:1rem;color:#e4e4e7;line-height:1.7;margin-bottom:0.5rem;font-weight:600;}
     .task-prompt .rubric{font-size:0.875rem;color:#a1a1aa;font-style:italic;line-height:1.6;margin-bottom:0.4rem;}
     .task-prompt .word-req{font-size:0.8rem;font-weight:700;color:var(--gold);}
-    .chart-area{background:#fff;border-radius:0.875rem;padding:1.25rem 1rem 1rem;margin-bottom:1.25rem;border:1px solid rgba(201,149,46,0.2);}
-    .chart-area-title{font-family:'Satoshi','Plus Jakarta Sans',sans-serif;font-size:0.8rem;font-weight:700;color:#0D2B4E;text-align:center;margin-bottom:0.75rem;}
+    .chart-area{background:#fff;border-radius:0.875rem;padding:1.25rem 1rem 1rem;margin-bottom:1.25rem;border:1px solid rgba(46,158,130,0.2);}
+    .chart-area-title{font-family:'Satoshi','Plus Jakarta Sans',sans-serif;font-size:0.8rem;font-weight:700;color:#102F43;text-align:center;margin-bottom:0.75rem;}
     .data-table{width:100%;border-collapse:collapse;font-size:0.78rem;margin-top:1rem;}
-    .data-table th{background:#EEF3FB;color:#0D2B4E;font-weight:700;padding:6px 10px;text-align:left;border-bottom:2px solid #0D2B4E;font-size:0.72rem;letter-spacing:0.04em;}
+    .data-table th{background:#EEF3FB;color:#102F43;font-weight:700;padding:6px 10px;text-align:left;border-bottom:2px solid #102F43;font-size:0.72rem;letter-spacing:0.04em;}
     .data-table td{padding:5px 10px;border-bottom:1px solid #E4E0D6;color:#1a1a2e;}
     .data-table tr:last-child td{border-bottom:none;}
     .data-table tr:nth-child(even) td{background:#F9F6F0;}
     .t2-body{font-size:1rem;color:#e4e4e7;line-height:1.7;margin-bottom:0.75rem;}
     .t2-question{font-size:1rem;font-weight:700;color:var(--gold-light);line-height:1.6;margin-bottom:0.5rem;}
     .t2-rubric{font-size:0.875rem;color:#a1a1aa;font-style:italic;}
-    #themeToggle{background:transparent;border:1px solid rgba(201,149,46,0.25);color:#71717a;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;font-size:15px;flex-shrink:0;padding:0;}
+    #themeToggle{background:transparent;border:1px solid rgba(46,158,130,0.25);color:#71717a;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;font-size:15px;flex-shrink:0;padding:0;}
     #themeToggle:hover{border-color:var(--gold-border);color:var(--gold);}
     html[data-theme="light"]{background:#F4F1EB !important;color:#1C1C2E !important;}
     html[data-theme="light"] body{background:#F4F1EB !important;}
@@ -62,7 +62,7 @@
     html[data-theme="light"] .section-card{background:rgba(255,255,255,0.95) !important;border-color:#E4E0D6 !important;}
     html[data-theme="light"] .timer-box{background:#FFF !important;border-color:#D4D0C8 !important;color:#1C1C2E !important;}
     html[data-theme="light"] .answer-area{background:#F9F6F0 !important;border-color:#D4D0C8 !important;color:#1C1C2E !important;}
-    html[data-theme="light"] .task-prompt{background:rgba(201,149,46,0.04) !important;}
+    html[data-theme="light"] .task-prompt{background:rgba(46,158,130,0.04) !important;}
     html[data-theme="light"] .task-prompt .intro{color:#1C1C2E !important;}
     html[data-theme="light"] .task-prompt .rubric{color:#585862 !important;}
     html[data-theme="light"] .t2-body{color:#1C1C2E !important;}
@@ -135,13 +135,13 @@
 <div class="chart-area-title">Sources of Household Energy Consumption in City Y, 1990 and 2020</div>
 <div style="display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;align-items:flex-start;">
   <div style="flex:1;min-width:200px;max-width:280px;">
-    <div style="text-align:center;font-weight:700;font-size:0.9rem;color:#0D2B4E;margin-bottom:0.5rem;">1990</div>
+    <div style="text-align:center;font-weight:700;font-size:0.9rem;color:#102F43;margin-bottom:0.5rem;">1990</div>
     <div style="position:relative;height:220px;">
       <canvas id="chartT3a" style="width:100%;height:100%;"></canvas>
     </div>
   </div>
   <div style="flex:1;min-width:200px;max-width:280px;">
-    <div style="text-align:center;font-weight:700;font-size:0.9rem;color:#0D2B4E;margin-bottom:0.5rem;">2020</div>
+    <div style="text-align:center;font-weight:700;font-size:0.9rem;color:#102F43;margin-bottom:0.5rem;">2020</div>
     <div style="position:relative;height:220px;">
       <canvas id="chartT3b" style="width:100%;height:100%;"></canvas>
     </div>

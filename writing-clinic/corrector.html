@@ -19,8 +19,8 @@
       theme: {
         extend: {
           fontFamily: {
-            display: ['Playfair Display', 'serif'],
-            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+            display: ['Satoshi', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
           },
         }
       }
@@ -29,9 +29,9 @@
 
   <style>
     :root {
-      --navy:       #0f1e3c;
-      --navy-light: #1a2f5a;
-      --gold:       #c9a84c;
+      --navy:       #102F43;
+      --navy-light: #17445C;
+      --gold:       #2E9E82;
       --gold-light: #e8c97a;
       --cream:      #faf7f2;
       --white:      #ffffff;
@@ -43,8 +43,8 @@
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { background: var(--cream); color: var(--text); }
-    body { font-family: 'DM Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; font-size: 16px; line-height: 1.85; }
-    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; font-size: 16px; line-height: 1.85; }
+    h1, h2, h3, h4 { font-family: 'Satoshi', serif; }
     h1 { font-size: clamp(2rem, 5vw, 3rem); }
     h2 { font-size: 1.4rem; }
 
@@ -53,8 +53,8 @@
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
     .nav-logo { display:flex; align-items:baseline; gap:0; text-decoration:none; }
-    .nl-ielts { font-family:'Playfair Display',serif; font-size:20px; font-weight:600; letter-spacing:1px; color:var(--white); }
-    .nl-lab   { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:700; letter-spacing:3px; color:var(--gold); margin-left:5px; }
+    .nl-ielts { font-family:'Satoshi',serif; font-size:20px; font-weight:600; letter-spacing:1px; color:var(--white); }
+    .nl-lab   { font-family:'Plus Jakarta Sans',sans-serif; font-size:12px; font-weight:700; letter-spacing:3px; color:var(--gold); margin-left:5px; }
     .label { font-size:0.78rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); }
     .divider { border-top: 1px solid var(--border); }
     ::-webkit-scrollbar { width: 5px; }
@@ -78,10 +78,12 @@
       cursor: pointer;
       text-align: center;
       transition: border-color 0.2s, background 0.2s, transform 0.2s;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
     .task-btn:hover { border-color: var(--gold); background: #fffdf7; transform: translateY(-2px); }
     .task-btn.active { border-color: var(--navy); background: var(--navy); }
+    #imagePreview:not(.hidden) { display: inline-block; }
+    .task-name svg { display: inline-block; vertical-align: -3px; margin-right: 4px; }
     .task-btn .task-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
     .task-btn.active .task-label { color: rgba(255,255,255,0.65); }
     .task-btn .task-name { font-size: 0.875rem; font-weight: 600; color: var(--text); }
@@ -98,22 +100,22 @@
     /* ── TASK 3 STYLES ── */
 
     .correction-highlight {
-      background: linear-gradient(135deg, #0f1e3c 0%, #1a2f5a 100%);
+      background: linear-gradient(135deg, #102F43 0%, #17445C 100%);
       color: #e8c97a;
-      font-family: 'Playfair Display', serif;
+      font-family: 'Satoshi', serif;
       font-style: italic;
       font-size: 0.95rem;
       padding: 10px 16px;
       border-radius: 8px;
       display: block;
       margin: 10px 0;
-      border-left: 3px solid #c9a84c;
+      border-left: 3px solid #2E9E82;
       line-height: 1.7;
     }
 
     .pro-tip {
-      background: rgba(201,168,76,0.08);
-      border: 1.5px solid rgba(201,168,76,0.3);
+      background: rgba(46,158,130,0.08);
+      border: 1.5px solid rgba(46,158,130,0.3);
       border-radius: 10px;
       padding: 12px 16px;
       margin: 10px 0;
@@ -147,7 +149,7 @@
     .band8-label {
       background: var(--navy);
       color: var(--gold-light);
-      font-family: 'Playfair Display', serif;
+      font-family: 'Satoshi', serif;
       font-size: 0.8rem;
       letter-spacing: 1px;
       text-transform: uppercase;
@@ -210,7 +212,7 @@
       width: 100%; background: var(--cream);
       border: 1.5px solid var(--border); border-radius: 12px;
       padding: 12px 16px; font-size: 0.9375rem;
-      color: var(--text); font-family: 'DM Sans', sans-serif;
+      color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
       outline: none; resize: vertical; line-height: 1.85;
       transition: border-color 0.2s;
       min-height: 140px;
@@ -234,7 +236,7 @@
       margin-bottom: 12px;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .archive-card:hover { border-color: var(--gold); box-shadow: 0 4px 16px rgba(201,168,76,0.08); }
+    .archive-card:hover { border-color: var(--gold); box-shadow: 0 4px 16px rgba(46,158,130,0.08); }
     .archive-score-circle {
       width: 44px;
       height: 44px;
@@ -244,7 +246,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Playfair Display', serif;
+      font-family: 'Satoshi', serif;
       font-weight: 700;
       font-size: 1rem;
       flex-shrink: 0;
@@ -272,7 +274,7 @@
            style="background:linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);">
     <div class="relative z-10 max-w-2xl mx-auto">
       <div class="inline-block px-4 py-1.5 rounded-full border text-xs font-medium tracking-widest uppercase mb-5"
-           style="border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,0.1);">
+           style="border-color:var(--gold);color:var(--gold);background:rgba(46,158,130,0.1);">
         Members · Unlimited Access
       </div>
       <h1 style="color:var(--white);font-weight:700;line-height:1.15;letter-spacing:-0.01em;margin-bottom:12px;">
@@ -291,15 +293,15 @@
     <div class="grid grid-cols-3 gap-3 mb-6 fade-up" id="taskSelector">
       <button class="task-btn active" data-task="task2" onclick="selectTask(this)">
         <div class="task-label">Most Common</div>
-        <div class="task-name">📝 Task 2</div>
+        <div class="task-name"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6L16 3Z"/><path d="m13 6 5 5"/></svg>Task 2</div>
       </button>
       <button class="task-btn" data-task="task1-academic" onclick="selectTask(this)">
         <div class="task-label">Academic</div>
-        <div class="task-name">📊 Task 1</div>
+        <div class="task-name"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Task 1</div>
       </button>
       <button class="task-btn" data-task="task1-general" onclick="selectTask(this)">
         <div class="task-label">General</div>
-        <div class="task-name">✉️ Letter</div>
+        <div class="task-name"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Letter</div>
       </button>
     </div>
 
@@ -309,7 +311,7 @@
 
       <div class="px-7 py-5 flex items-center justify-between"
            style="background:var(--navy);">
-        <h2 style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--white);">Submit Your Writing</h2>
+        <h2 style="font-family:'Satoshi',serif;font-size:1rem;font-weight:700;color:var(--white);">Submit Your Writing</h2>
         <span style="font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.55);" id="wordCounter">0 words</span>
       </div>
 
@@ -320,7 +322,7 @@
           </label>
           <input type="text" id="questionInput"
             placeholder="e.g. Some people think that universities should provide…"
-            style="width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;font-size:1rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;"
+            style="width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;font-size:1rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border-color 0.2s;"
             onfocus="this.style.borderColor='var(--navy)'" onblur="this.style.borderColor='var(--border)'"
           />
         </div>
@@ -334,13 +336,13 @@
           </label>
           <div id="uploadZone"
             onclick="document.getElementById('imageInput').click()"
-            style="border:1.5px dashed var(--gold);border-radius:0.875rem;padding:24px;text-align:center;cursor:pointer;background:rgba(201,168,76,0.04);transition:border-color 0.2s,background 0.2s;">
-            <div id="uploadZoneIcon" style="font-size:1.5rem;margin-bottom:8px;">🖼️</div>
+            style="border:1.5px dashed var(--gold);border-radius:0.875rem;padding:24px;text-align:center;cursor:pointer;background:rgba(46,158,130,0.04);transition:border-color 0.2s,background 0.2s;">
+            <div id="uploadZoneIcon" style="color:var(--gold);display:flex;justify-content:center;margin-bottom:8px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></div>
             <div id="uploadZoneTitle" style="font-size:0.8125rem;color:var(--muted);font-weight:500;">Click to upload or drag & drop</div>
             <div id="uploadZoneSub" style="font-size:0.75rem;color:var(--muted);margin-top:4px;">JPG, PNG, WEBP, PDF · Max 5MB</div>
           </div>
           <input type="file" id="imageInput" accept="image/*,.pdf" class="hidden" onchange="handleImageUpload(event)">
-          <div id="imagePreview" class="hidden" style="position:relative;display:inline-block;margin-top:8px;">
+          <div id="imagePreview" class="hidden" style="position:relative;margin-top:8px;">
             <img id="previewImg" style="max-height:160px;border-radius:0.75rem;border:1.5px solid var(--gold);" />
             <button onclick="removeImage()" style="position:absolute;top:-8px;right:-8px;background:#ef4444;color:white;border:none;border-radius:50%;width:22px;height:22px;font-size:0.75rem;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
           </div>
@@ -351,7 +353,7 @@
           <textarea id="essayInput" rows="10"
             placeholder="Paste your essay here…"
             oninput="updateWordCount()"
-            style="width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;font-size:1rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;resize:vertical;line-height:1.85;"
+            style="width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;font-size:1rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border-color 0.2s;resize:vertical;line-height:1.85;"
             onfocus="this.style.borderColor='var(--navy)'" onblur="this.style.borderColor='var(--border)'"
           ></textarea>
         </div>
@@ -395,11 +397,11 @@
 
       <!-- Overall band -->
       <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
-        <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--navy);">Your Feedback Report</h2>
+        <h2 style="font-family:'Satoshi',serif;font-size:1.4rem;font-weight:700;color:var(--navy);">Your Feedback Report</h2>
         <div class="flex items-center gap-3 px-5 py-2.5 rounded-full"
              style="background:var(--navy);">
           <span style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.7);">Overall Band</span>
-          <span style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--gold-light);" id="overallBand">—</span>
+          <span style="font-family:'Satoshi',serif;font-size:1.5rem;font-weight:700;color:var(--gold-light);" id="overallBand">—</span>
         </div>
       </div>
 
@@ -421,7 +423,7 @@
           style="flex:1;min-width:160px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:var(--navy);border:1.5px solid var(--navy);cursor:pointer;padding:13px 20px;border-radius:12px;font-size:0.8125rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;transition:all 0.2s;"
           onmouseover="this.style.background='var(--navy)';this.style.color='var(--white)'"
           onmouseout="this.style.background='transparent';this.style.color='var(--navy)'">
-          ✉️ Email My Report
+          Email My Report
         </button>
       </div>
       <div id="emailReportMsg" class="hidden mb-4 px-4 py-3 rounded-xl text-sm text-center font-medium"></div>
@@ -432,7 +434,7 @@
           style="background:var(--navy);color:var(--white);border:none;cursor:pointer;padding:12px 28px;border-radius:12px;font-size:0.875rem;font-weight:600;letter-spacing:0.03em;transition:background 0.2s,transform 0.2s;"
           onmouseover="this.style.background='var(--navy-light)';this.style.transform='translateY(-1px)'"
           onmouseout="this.style.background='var(--navy)';this.style.transform=''">
-          📊 Save to My Progress
+          Save to My Progress
         </button>
         <div id="saveConfirmMsg" class="hidden mt-2 text-sm font-medium" style="color:var(--success);">✅ Saved to your progress archive!</div>
       </div>
@@ -464,7 +466,7 @@
     <div class="max-w-3xl mx-auto">
       <div class="flex items-start justify-between mb-2 flex-wrap gap-3">
         <div>
-          <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--navy);">📊 My Progress Archive</h2>
+          <h2 style="font-family:'Satoshi',serif;font-size:1.4rem;font-weight:700;color:var(--navy);">My Progress Archive</h2>
           <p style="font-size:0.9rem;color:var(--muted);margin-top:4px;">Track your band score improvement over time</p>
         </div>
         <button onclick="clearHistory()"
@@ -561,11 +563,11 @@
       const title = document.getElementById('uploadZoneTitle');
       const sub   = document.getElementById('uploadZoneSub');
       if (loading) {
-        icon.textContent  = '⏳';
+        icon.innerHTML    = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
         title.textContent = 'Converting PDF…';
         sub.textContent   = 'Rendering page 1 as image';
       } else {
-        icon.textContent  = doneMsg ? '✅' : '🖼️';
+        icon.innerHTML    = doneMsg ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>' : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>';
         title.textContent = doneMsg || 'Click to upload or drag & drop';
         sub.textContent   = doneMsg ? 'PDF rendered successfully' : 'JPG, PNG, WEBP, PDF · Max 5MB';
       }
@@ -585,16 +587,16 @@
       zone.addEventListener('dragover', e => {
         e.preventDefault();
         zone.style.borderColor = 'var(--gold)';
-        zone.style.background  = 'rgba(201,168,76,0.08)';
+        zone.style.background  = 'rgba(46,158,130,0.08)';
       });
       zone.addEventListener('dragleave', () => {
         zone.style.borderColor = 'var(--gold)';
-        zone.style.background  = 'rgba(201,168,76,0.04)';
+        zone.style.background  = 'rgba(46,158,130,0.04)';
       });
       zone.addEventListener('drop', e => {
         e.preventDefault();
         zone.style.borderColor = 'var(--gold)';
-        zone.style.background  = 'rgba(201,168,76,0.04)';
+        zone.style.background  = 'rgba(46,158,130,0.04)';
         const file = e.dataTransfer.files[0];
         if (file && file.type.startsWith('image/')) {
           handleImageUpload({ target: { files: [file] } });
@@ -771,8 +773,8 @@
       let y = 0;
 
       // Palette — matches the site's navy/gold theme
-      const NAVY   = [13, 27, 62];
-      const GOLD   = [201, 149, 46];
+      const NAVY   = [16, 47, 67];
+      const GOLD   = [46, 158, 130];
       const WHITE  = [255, 255, 255];
       const TEXT   = [26, 26, 46];
       const MUTED  = [100, 112, 132];
@@ -1073,7 +1075,7 @@
       } finally {
         msgEl.classList.remove('hidden');
         btn.disabled    = false;
-        btn.textContent = '✉️ Email My Report';
+        btn.textContent = 'Email My Report';
       }
     }
 
@@ -1119,7 +1121,7 @@
         <div class="band-gap-hook">
           <div style="flex:1;min-width:0;">
             <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Your Next Target</div>
-            <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--white);line-height:1.35;">
+            <div style="font-family:'Satoshi',serif;font-size:1.2rem;font-weight:700;color:var(--white);line-height:1.35;">
               You are <span style="color:var(--gold-light);">${gap} band${gap === '1.0' ? '' : 's'}</span> from Band ${nextTarget}.
             </div>
             <div style="font-size:0.9rem;color:rgba(255,255,255,0.72);margin-top:6px;line-height:1.5;">
@@ -1127,7 +1129,7 @@
             </div>
           </div>
           <div style="flex-shrink:0;text-align:center;">
-            <div style="font-family:'Playfair Display',serif;font-size:2.25rem;font-weight:700;color:var(--gold-light);line-height:1;">${nextTarget}</div>
+            <div style="font-family:'Satoshi',serif;font-size:2.25rem;font-weight:700;color:var(--gold-light);line-height:1;">${nextTarget}</div>
             <div style="font-size:0.65rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-top:3px;">Target Band</div>
           </div>
         </div>`;
@@ -1222,7 +1224,7 @@
           ? r.scores[c.key].band : (r.scores[c.key] ?? '—'));
         return `<div style="background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <span style="font-size:0.7rem;font-weight:700;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;">${c.abbr}</span>
-          <span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--navy);">${val}</span>
+          <span style="font-family:'Satoshi',serif;font-size:1.1rem;font-weight:700;color:var(--navy);">${val}</span>
         </div>`;
       }).join('');
 
@@ -1232,7 +1234,7 @@
             <div style="font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);">Re-score Result</div>
             <div style="display:flex;align-items:center;gap:10px;background:var(--navy);border-radius:100px;padding:6px 18px;">
               <span style="font-size:0.72rem;font-weight:600;color:rgba(255,255,255,0.65);letter-spacing:0.08em;text-transform:uppercase;">Overall</span>
-              <span style="font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--gold-light);">${snapToIELTSBand(r.scores.overall)}</span>
+              <span style="font-family:'Satoshi',serif;font-size:1.25rem;font-weight:700;color:var(--gold-light);">${snapToIELTSBand(r.scores.overall)}</span>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:${r.examinerNote ? '16px' : '0'};">
@@ -1371,7 +1373,7 @@
       return `<div style="display:flex;flex-direction:column;gap:18px;">
         ${ns.map(step => `
           <div style="display:flex;gap:14px;align-items:flex-start;">
-            <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold-light);font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;">${step.step}</div>
+            <div style="flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold-light);font-family:'Satoshi',serif;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;">${step.step}</div>
             <div style="flex:1;">
               <div style="font-size:0.9375rem;color:var(--text);line-height:1.75;margin-bottom:8px;">${escapeHtml(step.task)}</div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -1493,7 +1495,7 @@
                 <div style="font-size:0.6875rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">${c.abbr} — ${c.label}</div>
                 <div style="font-size:0.875rem;color:var(--text);line-height:1.7;">${escapeHtml(label)}</div>
               </div>
-              <div style="flex-shrink:0;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.125rem;font-weight:700;background:var(--navy);color:var(--gold-light);">
+              <div style="flex-shrink:0;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Satoshi',serif;font-size:1.125rem;font-weight:700;background:var(--navy);color:var(--gold-light);">
                 ${scoreVal}
               </div>
             </div>
@@ -1517,7 +1519,7 @@
         const vocabCta = document.createElement('div');
         vocabCta.style.cssText = 'margin-bottom:20px;animation:fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;animation-delay:0.15s;';
         vocabCta.innerHTML = `
-          <div style="background:rgba(201,168,76,0.07);border:1.5px solid rgba(201,168,76,0.3);border-radius:14px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div style="background:rgba(46,158,130,0.07);border:1.5px solid rgba(46,158,130,0.3);border-radius:14px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
             <div style="display:flex;align-items:flex-start;gap:12px;">
               <span style="font-size:1.4rem;flex-shrink:0;">📚</span>
               <div>
@@ -1526,9 +1528,9 @@
               </div>
             </div>
             <a href="/writing-clinic/vocabulary.html"
-               style="display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--navy);font-size:0.8125rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;padding:10px 20px;border-radius:10px;white-space:nowrap;transition:background 0.18s,box-shadow 0.18s;box-shadow:0 2px 10px rgba(201,168,76,0.3);"
-               onmouseover="this.style.background='var(--gold-light)';this.style.boxShadow='0 4px 16px rgba(201,168,76,0.4)'"
-               onmouseout="this.style.background='var(--gold)';this.style.boxShadow='0 2px 10px rgba(201,168,76,0.3)'">
+               style="display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--navy);font-size:0.8125rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;padding:10px 20px;border-radius:10px;white-space:nowrap;transition:background 0.18s,box-shadow 0.18s;box-shadow:0 2px 10px rgba(46,158,130,0.3);"
+               onmouseover="this.style.background='var(--gold-light)';this.style.boxShadow='0 4px 16px rgba(46,158,130,0.4)'"
+               onmouseout="this.style.background='var(--gold)';this.style.boxShadow='0 2px 10px rgba(46,158,130,0.3)'">
               Upgrade your weak vocabulary
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
@@ -1567,7 +1569,7 @@
           : `<div style="font-size:0.9375rem;color:var(--text);line-height:1.85;white-space:pre-wrap;">${escapeHtml(typeof content === 'string' ? content : JSON.stringify(content))}</div>`;
         return `
           <div style="background:${s.bg};border:1.5px solid var(--border);border-left:4px solid ${s.leftBorder};border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-            <h3 style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px;">${s.icon} ${s.title}</h3>
+            <h3 style="font-family:'Satoshi',serif;font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px;">${s.icon} ${s.title}</h3>
             ${bodyHtml}
           </div>`;
       }).join('');
@@ -1610,7 +1612,7 @@
       html = html.replace(/BAND 8 REWRITE:\s*'([^']*)'/g, '<span class="band8-label">BAND 8 REWRITE:</span> <span class="correction-highlight">$1</span>');
       html = html.replace(/BAND 8 REWRITE:/g, '<span class="band8-label">BAND 8 REWRITE:</span>');
       html = html.replace(/(Corrected:|Improved version:)\s*'([^']*)'/g, '$1 <span class="correction-highlight">$2</span>');
-      html = html.replace(/PRO TIP:\s*([^\n<]+)/g, '<div class="pro-tip"><span style="color:#c9a84c;font-weight:700;">💡 PRO TIP: </span>$1</div>');
+      html = html.replace(/PRO TIP:\s*([^\n<]+)/g, '<div class="pro-tip"><span style="color:#2E9E82;font-weight:700;">💡 PRO TIP: </span>$1</div>');
       html = html.replace(/PARAGRAPH NOTE:\s*([^\n<]+)/g, '<div class="paragraph-note">$1</div>');
       html = html.replace(/^(\d+\.\s+[A-Z][A-Z\s\-'&,()]+)$/gm, '<div class="issue-title">$1</div>');
       container.innerHTML = html;
@@ -1762,14 +1764,14 @@
   <div id="emailModal" class="modal-overlay" style="display:none;">
     <div class="modal-card fade-up">
       <div class="modal-icon">📊</div>
-      <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--navy);margin-bottom:10px;">
+      <h2 style="font-family:'Satoshi',serif;font-size:1.4rem;font-weight:700;color:var(--navy);margin-bottom:10px;">
         Save Your Results
       </h2>
       <p style="font-size:0.9375rem;color:var(--muted);line-height:1.75;margin-bottom:24px;">
         Enter your email to save this report and track your band score progress over time.
       </p>
       <input type="email" id="emailInput" placeholder="your@email.com"
-        style="width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:13px 16px;font-size:1rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;margin-bottom:14px;"
+        style="width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:13px 16px;font-size:1rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border-color 0.2s;margin-bottom:14px;"
         onfocus="this.style.borderColor='var(--navy)'" onblur="this.style.borderColor='var(--border)'"
         onkeydown="if(event.key==='Enter')submitEmailCapture()"
       />

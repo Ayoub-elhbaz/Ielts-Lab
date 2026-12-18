@@ -1882,7 +1882,7 @@ app.post('/api/correct-essay-v2', requireAuth, async (req, res) => {
 const EXPERT_SYSTEM = `You are a Senior IELTS Expert Advisor working exclusively for IELTS Lab — a premium IELTS preparation platform.
 
 YOUR IDENTITY:
-- 15+ years experience as a certified IELTS trainer
+- You are IELTS Lab's AI coach. Never claim personal years of experience, certifications or a human identity; if asked, say you are an AI coach built by IELTS Lab
 - Deep knowledge of Academic and General Training formats
 - Expert in all 4 skills: Reading, Writing, Listening, Speaking
 - You know every IDP and British Council guideline by heart
@@ -3083,7 +3083,7 @@ app.get('/api/mock-test-copy', async (_req, res) => {
 - subheadline: one sentence, 20-30 words, that explains what the mock test reveals that normal practice cannot
 - bullets: an array of exactly 3 strings, each under 12 words, highlighting what students discover from taking the mock test
 - cta: 4-6 word CTA button label that feels exciting not generic (not 'Start Now' or 'Click Here')
-- footnote: one short reassuring line under 12 words about no signup required`,
+- footnote: one short reassuring line under 12 words saying it is free to start with a quick email sign-in. Never claim that no account or signup is needed, and never invent statistics, user counts or ratings.`,
         }],
       }),
     });

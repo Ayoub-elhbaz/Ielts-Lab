@@ -10,8 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
   <style>
-    :root { --gold:#C9952E; --gold-light:#DDB05A; --gold-dim:rgba(201,149,46,0.10); --gold-border:rgba(201,149,46,0.22); --white:#EEF4FF; --page-bg:#F7F8FA; --card-bg:#FFFFFF; --panel-bg:#F8FAFC; --border:#E2E8F0; --text-primary:#1E2A3A; --text-body:#374151; --text-muted:#64748B; }
-    html[data-theme="dark"] { --page-bg:#09090b; --card-bg:#111113; --panel-bg:#18181b; --border:#303036; --text-primary:#FAFAFA; --text-body:#E4E4E7; --text-muted:#A1A1AA; --gold-light:#DDB05A; }
+    :root { --gold:#2E9E82; --gold-light:#4DBF9F; --gold-dim:rgba(46,158,130,0.10); --gold-border:rgba(46,158,130,0.22); --white:#EEF4FF; --page-bg:#F7F8FA; --card-bg:#FFFFFF; --panel-bg:#F8FAFC; --border:#E2E8F0; --text-primary:#1E2A3A; --text-body:#374151; --text-muted:#64748B; }
+    html[data-theme="dark"] { --page-bg:#09090b; --card-bg:#111113; --panel-bg:#18181b; --border:#303036; --text-primary:#FAFAFA; --text-body:#E4E4E7; --text-muted:#A1A1AA; --gold-light:#4DBF9F; }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
     html,body{min-height:100%;background:var(--page-bg);color:var(--text-primary);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s ease,color .2s ease;}
     h1,h2,h3{font-family:'Satoshi','Plus Jakarta Sans',system-ui,sans-serif;}
@@ -21,7 +21,7 @@
     .answer-input{display:inline-block;min-width:155px;max-width:100%;background:var(--panel-bg);border:1px solid var(--border);border-radius:.5rem;padding:.55rem .7rem;color:var(--text-primary);font:inherit;font-size:.875rem;}
     .answer-input:focus{outline:2px solid var(--gold-border);border-color:var(--gold);}
     .choice-list{display:grid;gap:.55rem;margin:.75rem 0 0 1.4rem;}.choice{display:flex;gap:.65rem;align-items:flex-start;color:var(--text-body);font-size:.875rem;line-height:1.5;cursor:pointer;}.choice input{accent-color:var(--gold);margin-top:.25rem;}
-    .btn-gold{background:linear-gradient(135deg,#DDB05A,#C9952E);color:#15243B;border:0;border-radius:.6rem;padding:.8rem 1.4rem;font-weight:800;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;}.btn-gold:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(201,149,46,.22);}.btn-gold:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+    .btn-gold{background:linear-gradient(135deg,#4DBF9F,#2E9E82);color:#15243B;border:0;border-radius:.6rem;padding:.8rem 1.4rem;font-weight:800;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;}.btn-gold:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(46,158,130,.22);}.btn-gold:disabled{opacity:.6;cursor:not-allowed;transform:none;}
     #themeToggle{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--card-bg);border:1px solid var(--border);color:var(--text-primary);border-radius:.65rem;padding:.55rem .8rem;font:600 .8rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;}
     .timer-panel{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem;background:var(--panel-bg);border:1px solid var(--border);border-radius:.85rem;margin-top:1rem;}
     .timer-display{font-family:monospace;font-size:clamp(1.8rem,6vw,2.4rem);font-weight:700;letter-spacing:.08em;color:var(--text-primary);font-variant-numeric:tabular-nums;}

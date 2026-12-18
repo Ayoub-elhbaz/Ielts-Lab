@@ -11,10 +11,10 @@
   <style>
     /* ── Tokens ── */
     :root {
-      --gold:        #C9952E;
-      --gold-light:  #DDB05A;
-      --gold-dim:    rgba(201,149,46,0.12);
-      --gold-border: rgba(201,149,46,0.28);
+      --gold:        #2E9E82;
+      --gold-light:  #4DBF9F;
+      --gold-dim:    rgba(46,158,130,0.12);
+      --gold-border: rgba(46,158,130,0.28);
       --indigo:      #4F46E5;
       --indigo-mid:  #6366F1;
       --indigo-dim:  rgba(79,70,229,0.08);
@@ -59,10 +59,10 @@
     .jump-card-sub   { font-size: .72rem; font-weight: 400; opacity: .7; }
 
     .jc-gold  { background: linear-gradient(135deg,#FFF8EC,#FFF0D0); border-color: var(--gold-border); color: #7A5500; }
-    .jc-gold:hover  { box-shadow: 0 8px 28px rgba(201,149,46,0.22); }
+    .jc-gold:hover  { box-shadow: 0 8px 28px rgba(46,158,130,0.22); }
     .jc-indigo{ background: linear-gradient(135deg,#EEF0FF,#E0E4FF); border-color: var(--indigo-border); color: #3730A3; }
     .jc-indigo:hover{ box-shadow: 0 8px 28px rgba(79,70,229,0.18); }
-    .jc-navy  { background: linear-gradient(135deg,#1C2E4A,#0C1A32); border-color: rgba(201,149,46,0.3); color: #DDB05A; }
+    .jc-navy  { background: linear-gradient(135deg,#1C2E4A,#0C1A32); border-color: rgba(46,158,130,0.3); color: #4DBF9F; }
     .jc-navy:hover  { box-shadow: 0 8px 28px rgba(12,26,50,0.35); }
 
     /* ── Section wrappers ── */
@@ -102,15 +102,15 @@
     }
     .plan-card:hover {
       border-color: var(--gold-border);
-      box-shadow: 0 8px 32px rgba(201,149,46,0.10);
+      box-shadow: 0 8px 32px rgba(46,158,130,0.10);
       transform: translateY(-2px);
     }
     .plan-card.featured {
       background: #FFF8EC;
       border-color: var(--gold-border);
-      box-shadow: 0 4px 24px rgba(201,149,46,0.14);
+      box-shadow: 0 4px 24px rgba(46,158,130,0.14);
     }
-    .plan-card.featured:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(201,149,46,0.2); }
+    .plan-card.featured:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(46,158,130,0.2); }
 
     .check-gold { color: var(--gold); margin-right: .45rem; }
     .check-green { color: #10B981; margin-right: .45rem; }
@@ -132,7 +132,7 @@
       transition: transform .18s, box-shadow .18s;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .btn-solid-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,149,46,0.35); }
+    .btn-solid-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(46,158,130,0.35); }
 
     .btn-outline-gold {
       background: transparent; color: var(--gold); font-weight: 600;
@@ -224,8 +224,8 @@
       display: flex; flex-direction: column;
       transition: border-color .2s, transform .2s, box-shadow .2s;
     }
-    .b2b-card:hover { border-color: rgba(201,149,46,0.45); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
-    .b2b-card.b2b-featured { background: rgba(201,149,46,0.07); border-color: var(--gold-border); box-shadow: 0 0 40px rgba(201,149,46,0.12); }
+    .b2b-card:hover { border-color: rgba(46,158,130,0.45); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+    .b2b-card.b2b-featured { background: rgba(46,158,130,0.07); border-color: var(--gold-border); box-shadow: 0 0 40px rgba(46,158,130,0.12); }
 
     .feat-row-dark { display: flex; align-items: flex-start; gap: .55rem; font-size: .85rem; color: rgba(238,244,255,0.80); }
     .feat-check-dark { color: #2affd6; flex-shrink: 0; margin-top: 1px; }
@@ -238,7 +238,7 @@
       transition: transform .18s, box-shadow .18s;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .btn-gold-dark:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(201,149,46,0.4); }
+    .btn-gold-dark:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(46,158,130,0.4); }
 
     .btn-outline-dark {
       background: transparent; color: rgba(238,244,255,0.75); font-weight: 600;
@@ -247,7 +247,7 @@
       transition: background .18s, border-color .18s, color .18s;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .btn-outline-dark:hover { border-color: var(--gold-border); color: var(--gold-light); background: rgba(201,149,46,0.07); }
+    .btn-outline-dark:hover { border-color: var(--gold-border); color: var(--gold-light); background: rgba(46,158,130,0.07); }
 
     /* ── B2B Modal ── */
     .modal-overlay {
@@ -272,7 +272,7 @@
 
     .btn-modal-submit {
       background: linear-gradient(135deg, var(--navy), var(--navy-mid));
-      color: #DDB05A; font-weight: 700; border: none;
+      color: #4DBF9F; font-weight: 700; border: none;
       border-radius: .75rem; padding: .85rem 1.5rem;
       width: 100%; font-size: .95rem; cursor: pointer;
       transition: transform .18s, box-shadow .18s;
@@ -302,7 +302,7 @@
   <!-- ╔══════════════════════════════ PAGE HERO ═══════════════════════════╗ -->
   <section style="background:linear-gradient(160deg,#0C1A32 0%,#1B3055 100%);padding:4rem 1.5rem 5rem;">
     <div class="container text-center" style="color:#EEF4FF;">
-      <div style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(201,149,46,0.12);border:1px solid rgba(201,149,46,0.28);border-radius:999px;padding:.3rem .9rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#DDB05A;margin-bottom:1.25rem;">
+      <div style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(46,158,130,0.12);border:1px solid rgba(46,158,130,0.28);border-radius:999px;padding:.3rem .9rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4DBF9F;margin-bottom:1.25rem;">
         Everything in One Place
       </div>
       <h1 style="font-size:clamp(2rem,5vw,3.25rem);font-weight:700;line-height:1.1;margin-bottom:.9rem;color:#ffffff;">
@@ -459,7 +459,7 @@
           <p style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4B5280;margin-bottom:.875rem;">Choose your expert</p>
           <div style="display:flex;flex-direction:column;gap:.75rem;" id="teacherPicker">
 
-            <div class="teacher-chip" onclick="selectTeacher(this,'Ayoub Elhebaze')" style="border-color:var(--gold);background:rgba(201,149,46,0.05);">
+            <div class="teacher-chip" onclick="selectTeacher(this,'Ayoub Elhebaze')" style="border-color:var(--gold);background:rgba(46,158,130,0.05);">
               <div class="avatar-sm av-gold">AE</div>
               <div style="flex:1;min-width:0;">
                 <div style="font-weight:700;font-size:.875rem;color:#1E1B4B;display:flex;align-items:center;gap:.4rem;">
@@ -612,7 +612,7 @@
           <div style="position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#1A0A00;font-size:.63rem;font-weight:700;padding:.22rem .75rem;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">
             Most Requested
           </div>
-          <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(201,149,46,0.12);border:1px solid rgba(201,149,46,0.3);border-radius:999px;padding:.2rem .7rem;font-size:.63rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-light);margin-bottom:.875rem;width:fit-content;">
+          <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(46,158,130,0.12);border:1px solid rgba(46,158,130,0.3);border-radius:999px;padding:.2rem .7rem;font-size:.63rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-light);margin-bottom:.875rem;width:fit-content;">
             Tier 2
           </div>
           <h3 style="font-size:1.05rem;font-weight:700;color:#ffffff;margin-bottom:.4rem;">1-on-1 Expert Sessions</h3>

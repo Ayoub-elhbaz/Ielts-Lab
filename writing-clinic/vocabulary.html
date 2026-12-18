@@ -12,8 +12,8 @@
   <script>
     tailwind.config = {
       theme: { extend: { fontFamily: {
-        display: ['Playfair Display','serif'],
-        sans:    ['DM Sans','system-ui','sans-serif'],
+        display: ['Satoshi','serif'],
+        sans:    ['Plus Jakarta Sans','system-ui','sans-serif'],
         mono:    ['Space Mono','monospace'],
       }}}
     }
@@ -27,12 +27,12 @@
   </script>
   <style>
     :root {
-      --navy:        #0f1e3c;
-      --navy-light:  #1a2f5a;
-      --gold:        #c9a84c;
+      --navy:        #102F43;
+      --navy-light:  #17445C;
+      --gold:        #2E9E82;
       --gold-light:  #e8c97a;
-      --gold-dim:    rgba(201,168,76,0.10);
-      --gold-border: rgba(201,168,76,0.30);
+      --gold-dim:    rgba(46,158,130,0.10);
+      --gold-border: rgba(46,158,130,0.30);
       --cream:       #faf7f2;
       --white:       #ffffff;
       --text:        #1a1a2e;
@@ -45,8 +45,8 @@
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { background: var(--cream); color: var(--text); }
-    body { font-family: 'DM Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; font-size: 16px; line-height: 1.8; }
-    h1,h2,h3,h4 { font-family: 'Playfair Display', serif; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; font-size: 16px; line-height: 1.8; }
+    h1,h2,h3,h4 { font-family: 'Satoshi', serif; }
     .label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
     .divider { border-top: 1px solid var(--border); }
     ::-webkit-scrollbar { width: 5px; }
@@ -72,7 +72,7 @@
     }
     .heatmap-body {
       padding: 20px 22px; font-size: 0.9375rem; line-height: 2;
-      color: var(--text); font-family: 'DM Sans', sans-serif;
+      color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
     }
     mark.weak-word {
       background: rgba(220,38,38,0.10); color: var(--error);
@@ -89,7 +89,7 @@
       background: var(--white); border: 1.5px solid var(--border); border-radius: 1rem;
       padding: 22px 24px; transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .upgrade-card:hover { border-color: var(--gold); box-shadow: 0 4px 18px rgba(201,168,76,0.10); }
+    .upgrade-card:hover { border-color: var(--gold); box-shadow: 0 4px 18px rgba(46,158,130,0.10); }
 
     /* ── TOOLTIP ── */
     .has-tooltip { position: relative; display: inline-flex; align-items: center; gap: 6px; }
@@ -130,7 +130,7 @@
     .save-btn {
       border: 1.5px solid var(--border); background: var(--cream); color: var(--muted);
       border-radius: 8px; padding: 5px 12px; font-size: 0.75rem; font-weight: 600;
-      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
       transition: border-color 0.18s, color 0.18s, background 0.18s;
       display: inline-flex; align-items: center; gap: 5px;
     }
@@ -158,11 +158,11 @@
       background: var(--white); border: 1.5px solid var(--border); border-radius: 1rem;
       overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .bank-card:hover { border-color: var(--gold-border); box-shadow: 0 4px 16px rgba(201,168,76,0.08); }
+    .bank-card:hover { border-color: var(--gold-border); box-shadow: 0 4px 16px rgba(46,158,130,0.08); }
     .practice-input {
       width: 100%; background: var(--cream); border: 1.5px solid var(--border); border-radius: 8px;
       padding: 10px 14px; font-size: 0.875rem; color: var(--text);
-      font-family: 'DM Sans', sans-serif; outline: none; resize: none; line-height: 1.7;
+      font-family: 'Plus Jakarta Sans', sans-serif; outline: none; resize: none; line-height: 1.7;
       transition: border-color 0.2s;
     }
     .practice-input:focus { border-color: var(--navy); }
@@ -179,7 +179,7 @@
       padding: 18px; cursor: pointer; text-align: left;
       transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
     }
-    .topic-card:hover { border-color: var(--gold); box-shadow: 0 6px 18px rgba(201,168,76,0.10); transform: translateY(-2px); }
+    .topic-card:hover { border-color: var(--gold); box-shadow: 0 6px 18px rgba(46,158,130,0.10); transform: translateY(-2px); }
     .topic-card.active { border-color: var(--navy); box-shadow: 0 4px 14px rgba(15,30,60,0.08); }
     .collocation-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .collocation-row:last-child { border-bottom: none; padding-bottom: 0; }
@@ -191,7 +191,7 @@
     .topic-tab {
       padding: 10px 18px; font-size: 0.8rem; font-weight: 600; white-space: nowrap;
       background: none; border: none; border-bottom: 2px solid transparent;
-      color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif;
+      color: var(--muted); cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
       transition: color 0.18s, border-color 0.18s;
     }
     .topic-tab:hover  { color: var(--navy); }
@@ -250,7 +250,7 @@
     .copy-btn {
       background: var(--navy); color: #fff; border: none; border-radius: 8px;
       padding: 8px 18px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-      font-family: 'DM Sans', sans-serif; display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif; display: inline-flex; align-items: center; gap: 6px;
       transition: opacity 0.2s;
     }
     .copy-btn:hover { opacity: 0.85; }
@@ -269,7 +269,7 @@
     .quiz-opt {
       background: var(--cream); border: 1.5px solid var(--border); border-radius: 8px;
       padding: 7px 14px; font-size: 0.8125rem; color: var(--text); cursor: pointer;
-      font-family: 'DM Sans', sans-serif; font-weight: 500;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500;
       transition: border-color 0.18s, background 0.18s, color 0.18s;
     }
     .quiz-opt:hover:not(:disabled)         { border-color: var(--navy); color: var(--navy); }
@@ -315,7 +315,7 @@
       padding: 18px 24px;
       background: var(--navy); color: #fff;
       border: none; border-radius: 1rem; cursor: pointer;
-      font-family: 'DM Sans', sans-serif; text-align: left;
+      font-family: 'Plus Jakarta Sans', sans-serif; text-align: left;
       transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
     }
     .reveal-toggle-btn:hover {
@@ -328,13 +328,13 @@
     .reveal-toggle-btn .rtb-meta  { font-size: 0.78rem; opacity: 0.6; margin-top: 3px; font-weight: 400; }
     .reveal-toggle-btn .rtb-chevron {
       flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
-      background: rgba(201,168,76,0.18); border: 1px solid rgba(201,168,76,0.3);
+      background: rgba(46,158,130,0.18); border: 1px solid rgba(46,158,130,0.3);
       display: flex; align-items: center; justify-content: center;
       transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), background 0.2s;
       color: var(--gold-light);
     }
     .reveal-toggle-btn.open .rtb-chevron {
-      transform: rotate(180deg); background: rgba(201,168,76,0.3);
+      transform: rotate(180deg); background: rgba(46,158,130,0.3);
     }
     .rtb-count {
       display: inline-flex; align-items: center; justify-content: center;
@@ -361,7 +361,7 @@
   <section class="relative overflow-hidden py-14 px-6 text-center"
            style="background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);">
     <div class="absolute inset-0 pointer-events-none"
-         style="background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(201,168,76,0.08) 0%,transparent 70%);"></div>
+         style="background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(46,158,130,0.08) 0%,transparent 70%);"></div>
     <div class="relative z-10 max-w-2xl mx-auto">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs font-medium tracking-widest uppercase mb-5"
            style="border-color:var(--gold-border);color:var(--gold);background:var(--gold-dim);">
@@ -408,12 +408,12 @@
         <textarea id="vocabInput" rows="6"
           placeholder="Paste a sentence, paragraph, or your essay introduction here…"
           oninput="updateCharCount()"
-          style="width:100%;padding:18px 20px;background:transparent;border:none;outline:none;resize:vertical;font-size:0.9375rem;color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.85;min-height:140px;"
+          style="width:100%;padding:18px 20px;background:transparent;border:none;outline:none;resize:vertical;font-size:0.9375rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;line-height:1.85;min-height:140px;"
         ></textarea>
         <div style="padding:10px 20px 14px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);">
           <p style="font-size:0.75rem;color:var(--muted);">Up to 3 000 characters · full paragraphs work best</p>
           <button id="analyseBtn" onclick="analyseVocab()"
-            style="background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:0.875rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:opacity 0.2s,box-shadow 0.2s;font-family:'DM Sans',sans-serif;"
+            style="background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:0.875rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:opacity 0.2s,box-shadow 0.2s;font-family:'Plus Jakarta Sans',sans-serif;"
             onmouseover="this.style.boxShadow='0 4px 16px rgba(15,30,60,0.28)'"
             onmouseout="this.style.boxShadow=''">
             <svg id="analyseIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -453,7 +453,7 @@
               <p id="lrNote" style="font-size:0.9rem;color:var(--text);line-height:1.65;"></p>
             </div>
             <div style="text-align:center;flex-shrink:0;">
-              <div id="lrBand" style="width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold-light);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;"></div>
+              <div id="lrBand" style="width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold-light);display:flex;align-items:center;justify-content:center;font-family:'Satoshi',serif;font-size:1.25rem;font-weight:700;"></div>
               <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-top:5px;">Band</p>
             </div>
           </div>
@@ -533,10 +533,10 @@
         <div style="background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;">
           <div>
             <p id="topicPackLabel" class="label" style="color:var(--gold);margin-bottom:2px;"></p>
-            <p id="topicPackTitle" style="color:#fff;font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;"></p>
+            <p id="topicPackTitle" style="color:#fff;font-family:'Satoshi',serif;font-size:1rem;font-weight:600;"></p>
           </div>
           <button onclick="closeTopic()"
-            style="background:rgba(255,255,255,0.1);border:none;border-radius:8px;padding:5px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.75rem;font-family:'DM Sans',sans-serif;">
+            style="background:rgba(255,255,255,0.1);border:none;border-radius:8px;padding:5px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.75rem;font-family:'Plus Jakarta Sans',sans-serif;">
             ✕ Close
           </button>
         </div>
@@ -599,10 +599,10 @@
         <div style="background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;">
           <div>
             <p id="t1PackLabel" class="label" style="color:var(--gold);margin-bottom:2px;"></p>
-            <p id="t1PackTitle" style="color:#fff;font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;"></p>
+            <p id="t1PackTitle" style="color:#fff;font-family:'Satoshi',serif;font-size:1rem;font-weight:600;"></p>
           </div>
           <button onclick="closeT1Topic()"
-            style="background:rgba(255,255,255,0.1);border:none;border-radius:8px;padding:5px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.75rem;font-family:'DM Sans',sans-serif;">
+            style="background:rgba(255,255,255,0.1);border:none;border-radius:8px;padding:5px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.75rem;font-family:'Plus Jakarta Sans',sans-serif;">
             ✕ Close
           </button>
         </div>
@@ -696,7 +696,7 @@
           <div style="background:var(--white);border:1.5px solid var(--border);border-radius:1rem;overflow:hidden;">
             <div style="background:var(--navy);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;">
               <p style="font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);">Drill — Pick the Best Band 7+ Pair (8 questions)</p>
-              <button onclick="resetVAD()" style="background:rgba(255,255,255,0.1);border:none;border-radius:6px;padding:4px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.72rem;font-family:'DM Sans',sans-serif;">↺ Reset</button>
+              <button onclick="resetVAD()" style="background:rgba(255,255,255,0.1);border:none;border-radius:6px;padding:4px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;">↺ Reset</button>
             </div>
             <div id="vadDrill" style="padding:18px 20px;"></div>
             <div id="vadScore" class="quiz-score" style="display:none;border-radius:0;"></div>
@@ -745,7 +745,7 @@
           <div style="background:var(--white);border:1.5px solid var(--border);border-radius:1rem;overflow:hidden;">
             <div style="background:var(--navy);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;">
               <p style="font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);">Drill — Convert Between Forms (8 questions)</p>
-              <button onclick="resetNVS()" style="background:rgba(255,255,255,0.1);border:none;border-radius:6px;padding:4px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.72rem;font-family:'DM Sans',sans-serif;">↺ Reset</button>
+              <button onclick="resetNVS()" style="background:rgba(255,255,255,0.1);border:none;border-radius:6px;padding:4px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;">↺ Reset</button>
             </div>
             <div id="nvsDrill" style="padding:18px 20px;"></div>
             <div id="nvsScore" class="quiz-score" style="display:none;border-radius:0;"></div>
@@ -779,7 +779,7 @@
           <div style="background:var(--white);border:1.5px solid var(--border);border-radius:1rem;overflow:hidden;">
             <div style="background:var(--navy);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;">
               <p style="font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);">8 Questions — Band 6 → Band 7+ Upgrade</p>
-              <button onclick="resetB7Drill()" style="background:rgba(255,255,255,0.1);border:none;border-radius:6px;padding:4px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.72rem;font-family:'DM Sans',sans-serif;">↺ Reset</button>
+              <button onclick="resetB7Drill()" style="background:rgba(255,255,255,0.1);border:none;border-radius:6px;padding:4px 10px;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;">↺ Reset</button>
             </div>
             <div id="b7Drill" style="padding:18px 20px;"></div>
             <div id="b7Score" class="quiz-score" style="display:none;border-radius:0;"></div>
@@ -815,7 +815,7 @@
         <div style="padding-top:14px;">
           <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
             <button id="clearBankBtn" onclick="clearBank()" class="hidden"
-              style="font-size:0.75rem;color:var(--muted);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;padding:4px 0;"
+              style="font-size:0.75rem;color:var(--muted);background:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;padding:4px 0;"
               onmouseover="this.style.color='var(--error)'" onmouseout="this.style.color='var(--muted)'">
               Clear all
             </button>
@@ -1195,7 +1195,7 @@
           <div style="padding:18px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);">
             <div>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px;">
-                <span style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--navy);">${escHtml(w.replacement)}</span>
+                <span style="font-family:'Satoshi',serif;font-size:1.2rem;font-weight:700;color:var(--navy);">${escHtml(w.replacement)}</span>
                 <span class="band-badge band-${w.band === 8 ? '8' : '7'}">Band ${w.band || 7}</span>
                 <button class="speak-btn" onclick="speak('${escAttr(w.replacement)}')" title="Hear pronunciation">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -1226,7 +1226,7 @@
             <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:8px;gap:8px;">
               <span id="practiceStatus-${i}" style="font-size:0.78rem;color:var(--muted);"></span>
               <button onclick="checkPractice(${i})"
-                style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:opacity 0.2s;"
+                style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:opacity 0.2s;"
                 onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 Check

@@ -15,8 +15,8 @@
       theme: {
         extend: {
           fontFamily: {
-            display: ['Playfair Display', 'serif'],
-            sans: ['DM Sans', 'system-ui', 'sans-serif'],
+            display: ['Satoshi', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
           },
         }
       }
@@ -25,12 +25,12 @@
 
   <style>
     :root {
-      --navy:        #0f1e3c;
-      --navy-light:  #1a2f5a;
-      --gold:        #c9a84c;
+      --navy:        #102F43;
+      --navy-light:  #17445C;
+      --gold:        #2E9E82;
       --gold-light:  #e8c97a;
-      --gold-dim:    rgba(201,168,76,0.10);
-      --gold-border: rgba(201,168,76,0.28);
+      --gold-dim:    rgba(46,158,130,0.10);
+      --gold-border: rgba(46,158,130,0.28);
       --cream:       #faf7f2;
       --white:       #ffffff;
       --text:        #1a1a2e;
@@ -39,8 +39,8 @@
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { background: var(--cream); color: var(--text); }
-    body { font-family: 'DM Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-    h1, h2, h3, h4, .font-display { font-family: 'Playfair Display', serif; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    h1, h2, h3, h4, .font-display { font-family: 'Satoshi', serif; }
     .label {
       font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em;
       text-transform: uppercase; color: var(--gold);
@@ -71,9 +71,9 @@
     .tool-card:hover {
       transform: translateY(-4px);
       border-color: var(--gold);
-      box-shadow: 0 12px 36px rgba(201,168,76,0.12), 0 2px 8px rgba(15,30,60,0.06);
+      box-shadow: 0 12px 36px rgba(46,158,130,0.12), 0 2px 8px rgba(15,30,60,0.06);
     }
-    .tool-card.coming-soon { opacity: 0.55; cursor: default; }
+    .tool-icon { width: 48px; height: 48px; border-radius: 14px; background: #E8F7F3; color: #0F6E56; display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; }
     .tool-card.coming-soon:hover { transform: none; border-color: var(--border); box-shadow: 0 2px 8px rgba(15,30,60,0.04); }
   </style>
   <script src="/js/auth-session.js" data-protected></script>
@@ -86,7 +86,7 @@
   <!-- ── HERO BANNER ── -->
   <section class="relative overflow-hidden py-20 px-6 text-center"
            style="background:linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);">
-    <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%);"></div>
+    <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(46,158,130,0.08) 0%, transparent 70%);"></div>
 
     <div class="max-w-3xl mx-auto relative z-10">
       <div class="reveal visible">
@@ -112,11 +112,11 @@
 
     <p class="label mb-8 reveal">Available Tools</p>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
 
       <!-- AI Writing Corrector — ACTIVE -->
       <a class="tool-card reveal d100" href="corrector.html">
-        <div class="text-3xl mb-5">✍️</div>
+        <div class="tool-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6L16 3Z"/><path d="m13 6 5 5"/></svg></div>
         <h3 class="font-display text-lg font-bold mb-2 leading-snug" style="color:var(--navy);">AI Writing Corrector</h3>
         <p class="text-sm font-light leading-relaxed flex-1 mb-6" style="color:var(--muted);">
           Instant band scores, detailed corrections, and a model paragraph rewrite from an AI examiner.
@@ -129,7 +129,7 @@
 
       <!-- IELTS Expert Chat — ACTIVE -->
       <a class="tool-card reveal d200" href="chat.html">
-        <div class="text-3xl mb-5">🎓</div>
+        <div class="tool-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></div>
         <h3 class="font-display text-lg font-bold mb-2 leading-snug" style="color:var(--navy);">IELTS Expert Chat</h3>
         <p class="text-sm font-light leading-relaxed flex-1 mb-6" style="color:var(--muted);">
           Ask your IELTS expert anything — strategy, vocab, grammar, exam tips. Always focused on your goals.
@@ -140,21 +140,9 @@
         </div>
       </a>
 
-      <!-- Coming Soon -->
-      <div class="tool-card coming-soon reveal d300">
-        <div class="text-3xl mb-5">📖</div>
-        <h3 class="font-display text-lg font-bold mb-2 leading-snug" style="color:var(--navy);">Reading Analyzer</h3>
-        <p class="text-sm font-light leading-relaxed flex-1 mb-6" style="color:var(--muted);">
-          Identify skimming &amp; scanning weaknesses and boost your reading speed.
-        </p>
-        <div class="inline-block px-3 py-1 rounded-full text-xs tracking-widest uppercase mt-auto"
-             style="border:1.5px solid var(--border);color:var(--muted);background:var(--cream);">
-          Coming Soon
-        </div>
-      </div>
 
       <a class="tool-card reveal d400" href="vocabulary.html">
-        <div class="text-3xl mb-5">📚</div>
+        <div class="tool-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></div>
         <h3 class="font-display text-lg font-bold mb-2 leading-snug" style="color:var(--navy);">Vocabulary Builder</h3>
         <p class="text-sm font-light leading-relaxed flex-1 mb-6" style="color:var(--muted);">
           Paste any paragraph — get instant Band 7–8 word upgrades, collocations, and topic vocabulary packs.

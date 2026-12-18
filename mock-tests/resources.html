@@ -11,12 +11,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --gold: #C9952E;
-      --gold-light: #DDB05A;
-      --gold-dim: rgba(201,149,46,0.10);
-      --gold-border: rgba(201,149,46,0.22);
-      --navy: #0d2b4e;
-      --navy-mid: #1a3c6e;
+      --gold: #2E9E82;
+      --gold-light: #4DBF9F;
+      --gold-dim: rgba(46,158,130,0.10);
+      --gold-border: rgba(46,158,130,0.22);
+      --navy: #102F43;
+      --navy-mid: #17445C;
       --blue: #3A7BF7;
       --teal: #2AFFD6;
       --white: #EEF4FF;
@@ -38,7 +38,7 @@
 
     /* ── Hero ── */
     .hero {
-      background: linear-gradient(135deg, var(--navy) 0%, #1a3c6e 60%, #0d2b4e 100%);
+      background: linear-gradient(135deg, var(--navy) 0%, #17445C 60%, #102F43 100%);
       padding: 80px 24px 64px;
       text-align: center;
       position: relative;
@@ -48,7 +48,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(201,149,46,0.18) 0%, transparent 70%);
+      background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(46,158,130,0.18) 0%, transparent 70%);
       pointer-events: none;
     }
     .hero-tag {
@@ -211,7 +211,7 @@
     }
     .test-card:hover {
       border-color: var(--gold-border);
-      box-shadow: 0 6px 28px rgba(201,149,46,0.13);
+      box-shadow: 0 6px 28px rgba(46,158,130,0.13);
       transform: translateY(-3px);
     }
     .card-icon {
@@ -252,7 +252,7 @@
       font-weight: 700;
     }
     .card-pill.writing {
-      background: rgba(201,149,46,0.08);
+      background: rgba(46,158,130,0.08);
       color: var(--gold);
       border-color: var(--gold-border);
     }
