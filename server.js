@@ -26,6 +26,7 @@ import { jsonrepair } from 'jsonrepair';
 import pkg           from 'pg';
 import Stripe        from 'stripe';
 import crypto        from 'crypto';
+import { GRAMMAR, READING, WRITING_PROMPTS, publicTest, grammarBand, readingBand } from './private/placement-bank.js';
 
 const { Pool } = pkg;
 
@@ -90,6 +91,30 @@ async function initDB() {
     ALTER TABLE onboarding ADD COLUMN IF NOT EXISTS main_skill TEXT;
     ALTER TABLE onboarding ADD COLUMN IF NOT EXISTS ielts_reason TEXT;
     ALTER TABLE onboarding ADD COLUMN IF NOT EXISTS referral_source TEXT;
+    CREATE TABLE IF NOT EXISTS placement_requests (
+      id SERIAL PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      name TEXT,
+      phone TEXT,
+      target_band TEXT,
+      message TEXT,
+      status TEXT DEFAULT 'pending',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      approved_at TIMESTAMPTZ
+    );
+    CREATE TABLE IF NOT EXISTS placement_results (
+      id SERIAL PRIMARY KEY,
+      email TEXT NOT NULL,
+      name TEXT,
+      overall NUMERIC(2,1),
+      grammar_band NUMERIC(2,1),
+      reading_band NUMERIC(2,1),
+      writing_band NUMERIC(2,1),
+      level TEXT,
+      payload JSONB,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS placement_results_email_idx ON placement_results (email, created_at DESC);
     -- Sign-in tracking (admin user list)
     ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider TEXT DEFAULT 'email';
@@ -377,6 +402,7 @@ app.use([
   '/api/plan/revise',
   '/api/mock/generate-question',
   '/api/mock/grade',
+  '/api/placement/submit',
   '/api/reading/analyze',
   '/api/vocab/upgrade',
   '/api/vocab/practice-check',
@@ -398,6 +424,10 @@ app.use([
 app.use('/api/auth/send-verification', emailLimiter);
 app.use('/api/auth/verify-code',       authLimiter);
 app.use('/api/b2b-inquiry',            emailLimiter);
+app.use('/api/placement/request',     emailLimiter);
+
+// ── Private server-only files (placement answer key) are never served ────────
+app.use('/private', (_req, res) => res.status(404).end());
 
 // ── Static files ──────────────────────────────────────────────────────────────
 app.use(express.static(__dirname));
@@ -3096,6 +3126,356 @@ app.get('/api/mock-test-copy', async (_req, res) => {
   } catch (err) {
     console.error('[mock-test-copy]', err.message);
     res.status(500).json({ error: err.message });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+//  PLACEMENT TEST
+//  Access: registered members (Bearer token) OR students whose request was
+//  approved by an admin (scoped `x-placement-token`, emailed as a link).
+//  The answer key lives in private/placement-bank.js and is never sent out.
+// ════════════════════════════════════════════════════════════════════════════
+
+// Inbox for placement requests and results. Separate from ADMIN_EMAIL on purpose:
+// that variable also decides who may open the admin panel.
+const PLACEMENT_INBOX = process.env.PLACEMENT_INBOX || 'ielts.lab26@gmail.com';
+const PLACEMENT_COOLDOWN_DAYS = 30;
+const PLACEMENT_ACCESS_TTL    = 14 * 24 * 60 * 60 * 1000;
+const PLACEMENT_APPROVE_TTL   = 14 * 24 * 60 * 60 * 1000;
+
+function appBase(req) {
+  return process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+}
+
+function escHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Purpose-scoped signed tokens: a placement token can never be used as a login
+// token (different HMAC key) and vice versa.
+function signScoped(purpose, payload, ttlMs) {
+  const data = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + ttlMs })).toString('base64url');
+  const sig  = crypto.createHmac('sha256', `${_jwtSecret}:${purpose}`).update(data).digest('base64url');
+  return `${data}.${sig}`;
+}
+
+function verifyScoped(purpose, token) {
+  if (!token || typeof token !== 'string') return null;
+  const dot = token.lastIndexOf('.');
+  if (dot === -1) return null;
+  const data = token.slice(0, dot);
+  try {
+    const expected = crypto.createHmac('sha256', `${_jwtSecret}:${purpose}`).update(data).digest();
+    const given    = Buffer.from(token.slice(dot + 1), 'base64url');
+    if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+    const payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    if (!payload.email || !payload.exp || Date.now() > payload.exp) return null;
+    return payload;
+  } catch { return null; }
+}
+
+async function placementAccess(req, res, next) {
+  try {
+    const member = await authenticate(req);   // signed-in account (checks logout revocation)
+    if (member) {
+      req.placementEmail = member.payload.email;
+      req.placementName  = null;
+      return next();
+    }
+  } catch (err) {
+    console.error('[placement] token check failed:', err.message);
+    return res.status(503).json({ error: 'Could not check your session. Please try again.' });
+  }
+  const guest = verifyScoped('placement-access', req.headers['x-placement-token']);
+  if (guest) {
+    req.placementEmail = guest.email;
+    req.placementName  = guest.name || null;
+    return next();
+  }
+  res.status(401).json({ error: 'access_required', message: 'Sign in or request access to take the placement test.' });
+}
+
+async function sendPlacementAccessEmail(req, email, name) {
+  const token = signScoped('placement-access', { email, name }, PLACEMENT_ACCESS_TTL);
+  const link  = `${appBase(req)}/placement-test/?access=${encodeURIComponent(token)}`;
+  const html = `
+    <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;">
+      <div style="margin-bottom:24px;"><span style="font-weight:900;font-size:16px;color:#1C1C2E;">IELTS<span style="color:#C9952E;">Lab</span></span></div>
+      <h2 style="color:#1B2B4B;margin-bottom:8px;">Your placement test is ready</h2>
+      <p style="color:#3D4451;line-height:1.7;margin-bottom:20px;">Hi ${escHtml(name || 'there')}, your request has been approved. The test takes about 35 minutes (grammar, reading and a short essay) and gives you an estimated IELTS band with a recommended starting point.</p>
+      <p style="margin:24px 0;"><a href="${escHtml(link)}" style="background:#C9952E;color:#0d2b4e;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px;display:inline-block;">Start the placement test</a></p>
+      <p style="font-size:13px;color:#9CA3AF;line-height:1.6;">This personal link is valid for 14 days. Please do not share it. Find a quiet spot and keep a timer-free 35 minutes.<br/>— The IELTS Lab Team</p>
+    </div>`;
+  await sendEmail(email, 'Your IELTS Lab placement test is ready', html);
+}
+
+// POST /api/placement/request — non-members ask for access ───────────────────
+app.post('/api/placement/request', async (req, res) => {
+  const { name, email, phone, target, message } = req.body || {};
+  if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'Name and a valid email are required.' });
+  }
+  const safeName    = sanitizeInput(String(name), 100);
+  const safeEmail   = sanitizeInput(String(email), 200).toLowerCase();
+  const safePhone   = sanitizeInput(String(phone   || ''), 30);
+  const safeTarget  = sanitizeInput(String(target  || ''), 50);
+  const safeMessage = sanitizeInput(String(message || ''), 1000);
+
+  try {
+    let status = 'pending';
+    if (db) {
+      const r = await db.query(
+        `INSERT INTO placement_requests (email, name, phone, target_band, message)
+         VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (email) DO UPDATE SET name=EXCLUDED.name, phone=EXCLUDED.phone,
+           target_band=EXCLUDED.target_band, message=EXCLUDED.message
+         RETURNING status`,
+        [safeEmail, safeName, safePhone, safeTarget, safeMessage]
+      );
+      status = r.rows[0].status;
+    }
+
+    // Already approved earlier (e.g. lost the email): just send a fresh link.
+    if (status === 'approved') {
+      await sendPlacementAccessEmail(req, safeEmail, safeName);
+      return res.json({ ok: true, status: 'approved' });
+    }
+
+    const approveToken = signScoped('placement-approve', { email: safeEmail, name: safeName }, PLACEMENT_APPROVE_TTL);
+    const approveLink  = `${appBase(req)}/api/placement/approve?t=${encodeURIComponent(approveToken)}`;
+    const adminEmail   = PLACEMENT_INBOX;
+
+    const adminHtml = `
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;">
+        <h2 style="color:#1B2B4B;margin-bottom:16px;">Placement test request</h2>
+        <table style="width:100%;border-collapse:collapse;">
+          <tr><td style="padding:6px 0;color:#6B7280;font-size:14px;width:110px;">Name</td><td style="font-size:14px;font-weight:600;">${escHtml(safeName)}</td></tr>
+          <tr><td style="padding:6px 0;color:#6B7280;font-size:14px;">Email</td><td style="font-size:14px;">${escHtml(safeEmail)}</td></tr>
+          <tr><td style="padding:6px 0;color:#6B7280;font-size:14px;">Phone</td><td style="font-size:14px;">${escHtml(safePhone) || '—'}</td></tr>
+          <tr><td style="padding:6px 0;color:#6B7280;font-size:14px;">Target band</td><td style="font-size:14px;">${escHtml(safeTarget) || '—'}</td></tr>
+        </table>
+        ${safeMessage ? `<p style="margin-top:16px;padding:14px;background:#fff;border-radius:8px;border:1px solid #E8E4DC;font-size:14px;white-space:pre-wrap;">${escHtml(safeMessage)}</p>` : ''}
+        <p style="margin:24px 0;"><a href="${escHtml(approveLink)}" style="background:#C9952E;color:#0d2b4e;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px;display:inline-block;">Review &amp; approve</a></p>
+        <p style="font-size:12px;color:#9CA3AF;">Approving emails the student a personal test link valid for 14 days.</p>
+      </div>`;
+    const studentHtml = `
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;">
+        <div style="margin-bottom:24px;"><span style="font-weight:900;font-size:16px;color:#1C1C2E;">IELTS<span style="color:#C9952E;">Lab</span></span></div>
+        <h2 style="color:#1B2B4B;margin-bottom:8px;">We've received your request</h2>
+        <p style="color:#3D4451;line-height:1.7;">Hi ${escHtml(safeName)}, thanks for asking to take the IELTS Lab placement test. We'll review your request and email you a personal test link shortly.<br/><br/>— The IELTS Lab Team</p>
+      </div>`;
+
+    await Promise.all([
+      sendEmail(adminEmail, `Placement test request — ${safeName}`, adminHtml, safeEmail),
+      sendEmail(safeEmail, 'Placement test request received — IELTS Lab', studentHtml),
+    ]);
+    res.json({ ok: true, status: 'pending' });
+  } catch (err) {
+    safeErr(res, err, 'placement/request');
+  }
+});
+
+// GET /api/placement/approve?t=… — admin confirmation page (no side effects,
+// so mail scanners that pre-fetch links cannot approve by accident) ──────────
+app.get('/api/placement/approve', (req, res) => {
+  const t = String(req.query.t || '');
+  const p = verifyScoped('placement-approve', t);
+  res.set('Cache-Control', 'no-store');
+  const shell = body => `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Approve placement test</title>
+    <style>body{font-family:system-ui,sans-serif;background:#09090b;color:#EEF4FF;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px}
+    .c{max-width:420px;width:100%;background:#111113;border:1px solid rgba(201,149,46,0.22);border-radius:1.25rem;padding:2rem}
+    h1{font-size:1.25rem;margin:0 0 .75rem}p{color:#a1a1aa;line-height:1.6}b{color:#EEF4FF}
+    button{margin-top:1rem;background:#C9952E;color:#0d2b4e;border:0;border-radius:8px;font-weight:700;padding:12px 22px;cursor:pointer;font-size:1rem}
+    button:disabled{opacity:.6;cursor:default}</style></head><body><div class="c">${body}</div></body></html>`;
+  if (!p) {
+    return res.status(400).send(shell('<h1>Link expired or invalid</h1><p>Ask the student to submit a new request.</p>'));
+  }
+  res.send(shell(`
+    <h1>Approve placement test</h1>
+    <p><b>${escHtml(p.name || 'Student')}</b><br>${escHtml(p.email)}</p>
+    <p>Approving emails them a personal test link valid for 14 days.</p>
+    <button id="go">Approve and send link</button><p id="msg"></p>
+    <script>
+      document.getElementById('go').addEventListener('click', async function () {
+        var b = this, m = document.getElementById('msg');
+        b.disabled = true;
+        try {
+          var r = await fetch('/api/placement/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: ${JSON.stringify(t).replace(/</g, '\\u003c')} }) });
+          var d = await r.json();
+          m.textContent = r.ok ? 'Approved — the access link has been emailed.' : (d.error || 'Something went wrong.');
+          if (!r.ok) b.disabled = false;
+        } catch (e) { m.textContent = 'Network error. Try again.'; b.disabled = false; }
+      });
+    </script>`));
+});
+
+app.post('/api/placement/approve', async (req, res) => {
+  const p = verifyScoped('placement-approve', req.body?.t);
+  if (!p) return res.status(400).json({ error: 'This approval link is invalid or has expired.' });
+  try {
+    if (db) {
+      await db.query(
+        `INSERT INTO placement_requests (email, name, status, approved_at) VALUES ($1,$2,'approved',NOW())
+         ON CONFLICT (email) DO UPDATE SET status='approved', approved_at=NOW()`,
+        [p.email, p.name || null]
+      );
+    }
+    await sendPlacementAccessEmail(req, p.email, p.name);
+    res.json({ ok: true });
+  } catch (err) {
+    safeErr(res, err, 'placement/approve');
+  }
+});
+
+// GET /api/placement/test — questions without answers ────────────────────────
+app.get('/api/placement/test', placementAccess, async (req, res) => {
+  try {
+    if (db) {
+      const r = await db.query(
+        `SELECT payload, created_at FROM placement_results
+         WHERE email=$1 AND created_at > NOW() - ($2 || ' days')::interval
+         ORDER BY created_at DESC LIMIT 1`,
+        [req.placementEmail, String(PLACEMENT_COOLDOWN_DAYS)]
+      );
+      if (r.rows.length) {
+        return res.status(409).json({
+          error: 'already_taken',
+          message: `You already took the placement test in the last ${PLACEMENT_COOLDOWN_DAYS} days.`,
+          result: r.rows[0].payload,
+          taken_at: r.rows[0].created_at,
+        });
+      }
+    }
+    const prompt = WRITING_PROMPTS.find(p => p.id === req.query.prompt)
+      || WRITING_PROMPTS[crypto.randomInt(WRITING_PROMPTS.length)];
+    res.json({ test: publicTest(prompt), name: req.placementName });
+  } catch (err) {
+    safeErr(res, err, 'placement/test', 500);
+  }
+});
+
+const PLACEMENT_WRITING_SYSTEM = `You are a certified IELTS examiner scoring a SHORT placement-test essay (Task 2 style, about 150 words, written in 15 minutes). Use the May 2023 British Council public band descriptors. Score each criterion from 1 to 9 in 0.5 steps:
+- task_response (Task Response)
+- coherence_cohesion (Coherence & Cohesion)
+- lexical_resource (Lexical Resource)
+- grammatical_range (Grammatical Range & Accuracy)
+
+Rules:
+- Be accurate and slightly conservative; a placement test must not inflate levels.
+- The essay is deliberately short, so do NOT penalise length itself, but if it is under 100 words cap task_response at 5.0.
+- If the essay is off-topic, memorised, or mostly copied from the prompt, cap task_response at 4.0.
+- You also receive the student's grammar and reading results. Use them only for the advice, never to change the writing scores.
+
+Return ONLY valid JSON, no markdown, in exactly this shape:
+{
+  "task_response": 6.0,
+  "coherence_cohesion": 6.0,
+  "lexical_resource": 6.0,
+  "grammatical_range": 6.0,
+  "strengths": ["1-3 specific strengths, each under 25 words"],
+  "weaknesses": ["1-3 specific weaknesses, each under 25 words, with a short example from the essay when possible"],
+  "summary": "2-3 encouraging sentences (under 60 words) addressed to the student ('you'): their estimated IELTS band level and the single most useful thing to work on next. Do not mention CEFR levels."
+}`;
+
+function placementLevel(band) {
+  if (band < 4.5) return 'Foundation';
+  if (band < 5.5) return 'Developing';
+  if (band < 6.5) return 'Competent';
+  if (band < 8) return 'Advanced';
+  return 'Expert';
+}
+
+function clampBand(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return 5;
+  return snapToIELTSBand(Math.min(9, Math.max(1, v)));
+}
+
+// POST /api/placement/submit — grade everything ──────────────────────────────
+app.post('/api/placement/submit', placementAccess, async (req, res) => {
+  const { answers, essay, promptId } = req.body || {};
+  if (!answers || typeof answers !== 'object') return res.status(400).json({ error: 'Answers are required.' });
+  const prompt = WRITING_PROMPTS.find(p => p.id === promptId);
+  if (!prompt) return res.status(400).json({ error: 'Unknown writing prompt.' });
+  const essayText = sanitizeInput(essay, 4000);
+  const wordCount = essayText ? essayText.split(/\s+/).length : 0;
+  if (wordCount < 30) return res.status(400).json({ error: 'Please write at least 50 words in the writing section.' });
+
+  const score = list => list.reduce((n, q) => n + (Number(answers[q.id]) === q.answer ? 1 : 0), 0);
+  const gCorrect = score(GRAMMAR);
+  const rCorrect = score(READING.questions);
+  const gBand = grammarBand(gCorrect, GRAMMAR.length);
+  const rBand = readingBand(rCorrect, READING.questions.length);
+
+  const userContent =
+    `Writing prompt:\n${prompt.prompt}\n\nWord count: ${wordCount}\n\nStudent essay:\n${essayText}\n\n` +
+    `Other results: grammar ${gCorrect}/${GRAMMAR.length} (≈ band ${gBand}), reading ${rCorrect}/${READING.questions.length} (≈ band ${rBand}).`;
+
+  try {
+    let graded, lastErr;
+    for (let attempt = 1; attempt <= 2 && !graded; attempt++) {
+      try {
+        const raw = await callAnthropic({
+          system: PLACEMENT_WRITING_SYSTEM,
+          messages: [{ role: 'user', content: userContent }],
+          maxTokens: 1200,
+          temperature: 0.3,
+        });
+        graded = extractJSON(raw, 'placement-writing');
+      } catch (e) { lastErr = e; }
+    }
+    if (!graded) throw lastErr;
+
+    const criteria = {
+      taskResponse:      clampBand(graded.task_response),
+      coherenceCohesion: clampBand(graded.coherence_cohesion),
+      lexicalResource:   clampBand(graded.lexical_resource),
+      grammaticalRange:  clampBand(graded.grammatical_range),
+    };
+    const wBand = snapToIELTSBand(Object.values(criteria).reduce((a, b) => a + b, 0) / 4);
+
+    // Writing carries the most weight; overall can't run more than half a band above writing.
+    const weighted = 0.3 * gBand + 0.3 * rBand + 0.4 * wBand;
+    const overall  = snapToIELTSBand(Math.min(weighted, wBand + 0.5));
+
+    const sections = { grammar: gBand, reading: rBand, writing: wBand };
+    const weakest  = Object.entries(sections).sort((a, b) => a[1] - b[1])[0][0];
+    const list = v => (Array.isArray(v) ? v : []).slice(0, 3).map(x => sanitizeInput(String(x), 300)).filter(Boolean);
+
+    const result = {
+      overall,
+      level: placementLevel(overall),
+      weakest,
+      sections: {
+        grammar: { band: gBand, correct: gCorrect, total: GRAMMAR.length },
+        reading: { band: rBand, correct: rCorrect, total: READING.questions.length },
+        writing: { band: wBand, wordCount, criteria },
+      },
+      strengths:  list(graded.strengths),
+      weaknesses: list(graded.weaknesses),
+      summary:    sanitizeInput(String(graded.summary || ''), 800),
+      takenAt:    new Date().toISOString(),
+    };
+
+    if (db) {
+      await db.query(
+        `INSERT INTO placement_results (email, name, overall, grammar_band, reading_band, writing_band, level, payload)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [req.placementEmail, req.placementName, overall, gBand, rBand, wBand, result.level, JSON.stringify(result)]
+      ).catch(e => console.error('[placement/save]', e.message));
+    }
+
+    // Lead notification — fire and forget
+    sendEmail(
+      PLACEMENT_INBOX,
+      `Placement result: ${req.placementEmail} — Band ${overall}`,
+      `<div style="font-family:sans-serif;font-size:14px;line-height:1.7;"><b>${escHtml(req.placementName || req.placementEmail)}</b> (${escHtml(req.placementEmail)})<br>
+       Overall <b>${overall}</b> (${result.level}) · Grammar ${gBand} · Reading ${rBand} · Writing ${wBand}<br>Weakest: ${weakest}</div>`
+    ).catch(() => {});
+
+    res.json(result);
+  } catch (err) {
+    safeErr(res, err, 'placement/submit');
   }
 });
 
