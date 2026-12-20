@@ -22,6 +22,7 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
+      APP_URL: https://ieltslab.io
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.ielts-lab.rule=Host(`ieltslab.io`) || Host(`www.ieltslab.io`)"

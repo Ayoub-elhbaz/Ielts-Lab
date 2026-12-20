@@ -996,6 +996,7 @@
           <a href="pricing.html">Pricing</a>
           <a href="writing-clinic/index.html">Writing Clinic</a>
           <a href="mock-tests/index.html">Mock Tests</a>
+          <a href="placement-test/" data-public>Placement Test</a>
         </div>
         <div class="hero-nav-actions">
           <a class="hero-nav-cta" id="mainNavCta" href="login.html">Start Free Trial</a>
@@ -2842,5 +2843,32 @@
   document.addEventListener('visibilitychange', reset);
 })();
   </script>
+
+  <!-- Placement test — floating button, visible while scrolling -->
+  <style>
+    .placement-fab { position:fixed; left:24px; bottom:28px; z-index:9990; display:inline-flex; align-items:center; gap:12px; padding:13px 20px 13px 16px; border-radius:999px; font-family:'Plus Jakarta Sans',system-ui,sans-serif; text-decoration:none; color:#102F43; background:linear-gradient(135deg,#FFC93C 0%,#FF9A1F 45%,#FF6B35 100%); overflow:hidden; isolation:isolate; box-shadow:0 12px 32px rgba(255,107,53,0.45); animation:fabIn .8s .8s cubic-bezier(0.16,1,0.3,1) both, fabPulse 2.6s 2s ease-out infinite; transition:transform .25s cubic-bezier(0.16,1,0.3,1), box-shadow .25s ease; }
+    .placement-fab::before { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,0.75),transparent); transform:skewX(-20deg); animation:fabShine 3.4s 1.5s ease-in-out infinite; z-index:-1; }
+    .placement-fab:hover { transform:translateY(-3px) scale(1.04); box-shadow:0 18px 42px rgba(255,107,53,0.6); }
+    .placement-fab:focus-visible { outline:3px solid #102F43; outline-offset:4px; }
+    .placement-fab .pf-ico { display:inline-flex; width:34px; height:34px; border-radius:50%; align-items:center; justify-content:center; background:rgba(16,47,67,0.12); flex:none; }
+    .placement-fab .pf-txt { display:flex; flex-direction:column; line-height:1.2; }
+    .placement-fab .pf-title { font-size:14px; font-weight:800; letter-spacing:-0.1px; }
+    .placement-fab .pf-sub { font-size:11px; font-weight:500; opacity:.85; }
+    .placement-fab .pf-new { font-size:9px; font-weight:800; letter-spacing:1.2px; padding:3px 7px; border-radius:999px; background:#102F43; color:#FFC93C; animation:fabBlink 1.6s ease-in-out infinite; }
+    .placement-fab .pf-arrow { transition:transform .25s ease; }
+    .placement-fab:hover .pf-arrow { transform:translateX(4px); }
+    @keyframes fabIn { from { opacity:0; transform:translateY(30px) scale(.9); } to { opacity:1; transform:none; } }
+    @keyframes fabShine { 0% { left:-60%; } 55%, 100% { left:130%; } }
+    @keyframes fabPulse { 0% { box-shadow:0 12px 32px rgba(255,107,53,0.45), 0 0 0 0 rgba(255,154,31,0.6); } 70% { box-shadow:0 12px 32px rgba(255,107,53,0.45), 0 0 0 18px rgba(255,154,31,0); } 100% { box-shadow:0 12px 32px rgba(255,107,53,0.45), 0 0 0 0 rgba(255,154,31,0); } }
+    @keyframes fabBlink { 50% { opacity:.55; } }
+    @media (max-width:640px) { .placement-fab { left:14px; bottom:16px; padding:11px 14px 11px 12px; gap:9px; } .placement-fab .pf-sub, .placement-fab .pf-arrow { display:none; } .placement-fab .pf-title { font-size:13px; } }
+    @media (prefers-reduced-motion:reduce) { .placement-fab, .placement-fab::before, .placement-fab .pf-new { animation:none; } }
+  </style>
+  <a class="placement-fab" href="placement-test/" data-public aria-label="Take the free IELTS placement test">
+    <span class="pf-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+    <span class="pf-txt"><span class="pf-title">Free placement test</span><span class="pf-sub">Find your IELTS level · 35 min</span></span>
+    <span class="pf-new">NEW</span>
+    <svg class="pf-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
 </body>
 </html>

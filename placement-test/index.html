@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Lab — Placement Test</title>
+  <meta name="description" content="Find your starting IELTS level in about 35 minutes. Grammar, reading and a short essay, marked by an AI examiner." />
+  <!-- Theme IIFE must stay in <head> to prevent flash-of-wrong-theme -->
+  <script>(function(){var t=localStorage.getItem('ieltslab_theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:wght@600&family=Caveat:wght@600&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { display: ['Satoshi','Plus Jakarta Sans','system-ui','sans-serif'], sans: ['Plus Jakarta Sans','system-ui','sans-serif'] } } } }
+  </script>
+  <style>
+    :root {
+      --gold:#2E9E82; --gold-light:#52C7A6; --gold-dim:rgba(46,158,130,0.12); --gold-border:rgba(46,158,130,0.30);
+      --navy:#102F43; --navy-mid:#0B2333; --blue:#3A7BF7; --teal:#7FE0C4; --white:#FFFFFF;
+      --bg:#0B2333; --card:rgba(255,255,255,0.05); --field:rgba(255,255,255,0.06); --line:rgba(255,255,255,0.11); --text:#EAF3F1; --muted:#9FB6BD;
+      --glow:rgba(46,158,130,0.22); --grid:rgba(255,255,255,0.03);
+    }
+    html[data-theme="light"] {
+      --bg:#F7F9F8; --card:rgba(255,255,255,0.92); --field:#ffffff; --line:#DCE7E2; --text:#102F43; --muted:#526773;
+      --glow:rgba(46,158,130,0.25); --grid:rgba(16,47,67,0.05);
+    }
+    *,*::before,*::after{box-sizing:border-box;}
+    html{background:var(--bg);color:var(--text);}
+    body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;background:var(--bg);color:var(--text);min-height:100vh;position:relative;}
+    /* ambient background */
+    body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+      background:
+        radial-gradient(900px 500px at 8% -5%, rgba(46,158,130,0.10), transparent 60%),
+        radial-gradient(900px 600px at 100% 0%, rgba(58,123,247,0.10), transparent 60%);}
+    html[data-theme="light"] body::before{background:
+        radial-gradient(900px 500px at 8% -5%, rgba(46,158,130,0.13), transparent 60%),
+        radial-gradient(900px 600px at 100% 0%, rgba(58,123,247,0.07), transparent 60%);}
+    body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+      background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%);}
+    h1,h2,h3,h4,.font-display{font-family:'Satoshi','Plus Jakarta Sans',system-ui,sans-serif;}
+    .mono{font-family:'Space Mono',monospace;}
+    .hand{font-family:'Caveat',cursive;}
+    .muted{color:var(--muted);}
+    .text-gold{color:var(--gold);}
+    .grad{background:linear-gradient(100deg,#7FE0C4,#2E9E82 45%,#52C7A6 75%,#2E9E82);-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .wrap{max-width:72rem;margin:0 auto;padding:0 1.5rem;}
+    .narrow{max-width:44rem;margin:0 auto;}
+
+    .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:1.75rem;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:border-color .25s ease,box-shadow .25s ease,transform .25s cubic-bezier(0.16,1,0.3,1);}
+    html[data-theme="light"] .card{border-radius:16px;box-shadow:0 6px 24px rgba(13,43,78,0.06);}
+    .card.hover:hover{border-color:var(--gold-border);box-shadow:0 14px 40px rgba(46,158,130,0.14);transform:translateY(-3px);}
+    .glow-card{border-color:var(--gold-border);box-shadow:0 0 0 1px rgba(46,158,130,0.08),0 30px 80px -30px var(--glow);}
+
+    .eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .8rem;border-radius:999px;border:1px solid var(--gold-border);background:var(--gold-dim);font-family:'Space Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-light);}
+    html[data-theme="light"] .pill{color:#0F6E56;}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);animation:blink 1.6s ease-in-out infinite;}
+    @keyframes blink{50%{opacity:.35;}}
+    .hero-title{font-weight:900;line-height:1.04;letter-spacing:-0.02em;font-size:clamp(2.4rem,6vw,4rem);margin:1rem 0;}
+
+    .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#fff;font-weight:800;font-size:.9375rem;padding:.9rem 1.6rem;border-radius:.85rem;border:0;cursor:pointer;text-decoration:none;box-shadow:0 8px 24px -8px var(--glow);transition:transform .25s cubic-bezier(0.16,1,0.3,1),box-shadow .25s ease,filter .2s ease;overflow:hidden;}
+    .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,0.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s ease;}
+    .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 34px -8px var(--glow);}
+    .btn:hover:not(:disabled)::after{transform:translateX(120%);}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btn-lg{padding:1.05rem 2rem;font-size:1.05rem;border-radius:1rem;}
+    .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none;}
+    .btn-ghost:hover:not(:disabled){background:var(--gold-dim);border-color:var(--gold-border);box-shadow:none;}
+
+    .field{width:100%;background:var(--field);border:1px solid var(--line);border-radius:.8rem;padding:.85rem 1rem;color:var(--text);font:inherit;font-size:.9375rem;transition:border-color .2s ease,box-shadow .2s ease;}
+    .field:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-dim);}
+    label.lbl{display:block;font-size:.78rem;font-weight:700;margin-bottom:.4rem;color:var(--muted);letter-spacing:.02em;}
+
+    /* Gate */
+    .gate-grid{display:grid;gap:2.5rem;align-items:center;grid-template-columns:1fr;}
+    @media(min-width:960px){.gate-grid{grid-template-columns:1.05fr .95fr;}}
+    .perk{display:flex;gap:1rem;align-items:flex-start;padding:1rem 0;border-bottom:1px solid var(--line);}
+    .perk:last-child{border-bottom:0;}
+    .perk .ico{flex:none;width:2.6rem;height:2.6rem;border-radius:.8rem;display:flex;align-items:center;justify-content:center;background:var(--gold-dim);border:1px solid var(--gold-border);color:var(--gold-light);}
+    .perk b{display:block;font-family:'Satoshi',sans-serif;font-size:1rem;}
+    .perk span{color:var(--muted);font-size:.875rem;line-height:1.5;}
+
+    /* Path (intro) */
+    .path{position:relative;display:grid;gap:1rem;grid-template-columns:1fr;margin:2.25rem 0 2rem;}
+    @media(min-width:760px){.path{grid-template-columns:repeat(3,1fr);}
+      .path::before{content:"";position:absolute;top:2.1rem;left:16%;right:16%;height:2px;background:linear-gradient(90deg,var(--gold),var(--blue),var(--teal));opacity:.5;}}
+    .node{position:relative;text-align:center;padding:1.6rem 1.2rem;}
+    .node .num{width:3.2rem;height:3.2rem;margin:0 auto .9rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,var(--gold-light),var(--gold));box-shadow:0 0 0 6px var(--gold-dim),0 10px 30px -6px var(--glow);}
+    .node:nth-child(2) .num{background:linear-gradient(135deg,#8db4ff,var(--blue));box-shadow:0 0 0 6px rgba(58,123,247,.12),0 10px 30px -6px rgba(58,123,247,.45);color:#fff;}
+    .node:nth-child(3) .num{background:linear-gradient(135deg,#9bffe9,var(--teal));box-shadow:0 0 0 6px rgba(42,255,214,.1),0 10px 30px -6px rgba(42,255,214,.4);}
+    .node h3{margin:0 0 .25rem;font-size:1.1rem;font-weight:800;}
+    .node p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.5;}
+    .node .time{display:inline-block;margin-top:.8rem;font-family:'Space Mono',monospace;font-size:.72rem;color:var(--gold-light);border:1px solid var(--gold-border);border-radius:999px;padding:.15rem .6rem;}
+
+    /* floating bands */
+    .floaty{position:absolute;font-family:'Space Mono',monospace;font-weight:700;border-radius:.8rem;padding:.45rem .8rem;border:1px solid var(--gold-border);background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:drift 7s ease-in-out infinite;pointer-events:none;box-shadow:0 12px 30px -10px var(--glow);}
+    @keyframes drift{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-14px) rotate(3deg);}}
+
+    /* HUD */
+    .hud{position:sticky;top:62px;z-index:30;margin:0 -1.5rem 1.75rem;padding:.75rem 1.5rem 0;background:linear-gradient(var(--bg) 70%,transparent);}
+    .hud-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+    .steps{display:flex;gap:.5rem;align-items:center;}
+    .step{display:flex;align-items:center;gap:.5rem;padding:.3rem .8rem .3rem .35rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:.8rem;font-weight:700;background:var(--card);}
+    .step i{font-style:normal;width:1.4rem;height:1.4rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.68rem;background:var(--line);}
+    .step.active{border-color:var(--gold-border);color:var(--gold-light);background:var(--gold-dim);}
+    .step.active i{background:var(--gold);color:#fff;}
+    .step.done{color:var(--text);} .step.done i{background:var(--teal);color:#06231e;}
+    @media(max-width:600px){.step span{display:none;}.step{padding:.3rem;}}
+    .ring{position:relative;width:64px;height:64px;flex:none;}
+    .ring svg{transform:rotate(-90deg);}
+    .ring .track{stroke:var(--line);} .ring .fill{stroke:var(--gold);transition:stroke-dashoffset .5s linear,stroke .3s;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--glow));}
+    .ring.warning .fill{stroke:#fbbf24;} .ring.critical .fill{stroke:#f87171;}
+    .ring.critical{animation:pulse 1s ease-in-out infinite;}
+    @keyframes pulse{50%{transform:scale(1.06);}}
+    .ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;font-size:.8rem;}
+    .segs{display:flex;gap:3px;margin-top:.9rem;}
+    .segs button{flex:1;height:6px;border:0;padding:0;border-radius:3px;background:var(--line);cursor:pointer;transition:background .25s,transform .25s,box-shadow .25s;}
+    .segs button.done{background:var(--gold);}
+    .segs button.cur{background:var(--teal);transform:scaleY(1.9);box-shadow:0 0 10px var(--teal);}
+
+    /* Question */
+    .qcard{position:relative;overflow:hidden;}
+    .qwm{position:absolute;right:1rem;top:-.6rem;font-family:'Satoshi',sans-serif;font-weight:900;font-size:7rem;line-height:1;color:var(--gold);opacity:.07;pointer-events:none;user-select:none;}
+    .slide-in{animation:slidein .45s cubic-bezier(0.16,1,0.3,1);}
+    .slide-back{animation:slideback .45s cubic-bezier(0.16,1,0.3,1);}
+    @keyframes slidein{from{opacity:0;transform:translateX(36px);}to{opacity:1;transform:none;}}
+    @keyframes slideback{from{opacity:0;transform:translateX(-36px);}to{opacity:1;transform:none;}}
+    .opt{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;background:var(--field);border:1px solid var(--line);border-radius:.9rem;padding:.9rem 1rem;color:var(--text);font:inherit;font-size:1rem;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s cubic-bezier(0.16,1,0.3,1),box-shadow .2s;}
+    .opt:hover{border-color:var(--gold-border);transform:translateX(4px);}
+    .opt.sel{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 8px 26px -12px var(--glow);}
+    .opt .key{flex:none;width:2rem;height:2rem;border-radius:.55rem;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.8rem;font-weight:700;color:var(--muted);transition:all .2s;}
+    .opt.sel .key{background:var(--gold);border-color:var(--gold);color:#fff;transform:scale(1.08);}
+    .kbd-hint{font-size:.75rem;color:var(--muted);}
+    .kbd-hint kbd{font-family:'Space Mono',monospace;font-size:.7rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:.35rem;padding:.05rem .4rem;background:var(--card);}
+    .passage p{line-height:1.85;margin:0 0 1.1rem;font-size:.95rem;}
+    .passage p:first-of-type::first-letter{font-family:'Satoshi',sans-serif;font-weight:900;font-size:2.6rem;float:left;line-height:.9;margin:.15rem .5rem 0 0;color:var(--gold);}
+    .passage-box{max-height:72vh;overflow:auto;}
+    .qnum{display:inline-flex;align-items:center;justify-content:center;min-width:1.7rem;height:1.7rem;border-radius:.5rem;background:var(--gold-dim);border:1px solid var(--gold-border);font-family:'Space Mono',monospace;font-weight:700;font-size:.75rem;color:var(--gold-light);margin-right:.5rem;}
+
+    textarea.field{min-height:280px;line-height:1.8;resize:vertical;font-size:1rem;}
+    .prompt-box{border-left:3px solid var(--gold);}
+    .wcring{position:relative;width:46px;height:46px;flex:none;}
+    .wcring svg{transform:rotate(-90deg);} .wcring .track{stroke:var(--line);} .wcring .fill{stroke:var(--teal);stroke-linecap:round;transition:stroke-dashoffset .3s;}
+    .wcring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;}
+
+    /* Band chips */
+    .band-chip{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:700;font-family:'Space Mono',monospace;}
+    .band-high{background:rgba(42,255,214,0.12);color:#2affd6;border:1px solid rgba(42,255,214,0.2);}
+    .band-mid{background:rgba(224,160,40,0.12);color:#E7B04A;border:1px solid rgba(224,160,40,0.28);}
+    .band-low{background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2);}
+    html[data-theme="light"] .band-high{color:#0f766e !important;}
+    html[data-theme="light"] .band-mid{color:#8a6414 !important;}
+    html[data-theme="light"] .band-low{color:#b91c1c !important;}
+
+    /* Result */
+    .gauge{position:relative;width:240px;height:240px;margin:0 auto;}
+    .gauge svg{transform:rotate(-90deg);width:100%;height:100%;}
+    .gauge .track{stroke:var(--line);} .gauge .fill{stroke:url(#gg);stroke-linecap:round;filter:drop-shadow(0 0 12px var(--glow));transition:stroke-dashoffset 1.6s cubic-bezier(0.16,1,0.3,1);}
+    .gauge .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+    .gauge .num{font-family:'Space Mono',monospace;font-weight:700;font-size:4.4rem;line-height:1;}
+    .ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:2rem;position:relative;}
+    .ladder div{padding:.45rem .2rem;text-align:center;font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--muted);border-top:3px solid var(--line);transition:all .4s;}
+    .ladder div.on{color:var(--gold-light);border-top-color:var(--gold);}
+    .ladder div.me{color:#fff;background:linear-gradient(135deg,var(--gold-light),var(--gold));border-radius:.5rem;border-top-color:transparent;box-shadow:0 8px 24px -8px var(--glow);}
+    .meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:.7rem;}
+    .meter i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-light));transition:width 1.3s cubic-bezier(0.16,1,0.3,1);}
+    .meter.blue i{background:linear-gradient(90deg,var(--blue),#8db4ff);} .meter.teal i{background:linear-gradient(90deg,#14c9a8,var(--teal));}
+    .spark{position:absolute;top:30%;left:50%;width:7px;height:7px;border-radius:2px;opacity:0;animation:spark 1.6s ease-out forwards;}
+    @keyframes spark{0%{opacity:1;transform:translate(0,0) rotate(0);}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(540deg);}}
+    ul.dots{list-style:none;margin:0;padding:0;}
+    ul.dots li{position:relative;padding-left:1.6rem;margin-bottom:.65rem;font-size:.92rem;line-height:1.6;}
+    ul.dots li::before{position:absolute;left:0;top:0;font-weight:800;}
+    ul.good li::before{content:"✓";color:var(--teal);} ul.todo li::before{content:"→";color:var(--gold);}
+
+    .shimmer{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--line),rgba(255,255,255,0.18),var(--line));background-size:200% 100%;animation:shim 1.4s linear infinite;}
+    @keyframes shim{to{background-position:-200% 0;}}
+    .alert{border-radius:.75rem;padding:.8rem 1rem;font-size:.875rem;border:1px solid rgba(239,68,68,.25);background:rgba(239,68,68,.08);color:#f87171;}
+    html[data-theme="light"] .alert{color:#b91c1c;}
+    .ok-box{border-radius:.75rem;padding:1rem 1.1rem;font-size:.9rem;border:1px solid rgba(42,255,214,.25);background:rgba(42,255,214,.07);}
+    .spinner{width:56px;height:56px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);border-right-color:var(--blue);animation:spin 1s linear infinite;margin:0 auto;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    html[data-theme="light"] .floaty{color:#0F6E56 !important;border-color:var(--gold-border) !important;}
+    html[data-theme="light"] .grad{background:linear-gradient(100deg,#0F6E56,#2E9E82 50%,#3FB694);-webkit-background-clip:text;background-clip:text;}
+        html[data-theme="light"] .pill{color:#8a6414;}
+    html[data-theme="light"] ul.good li::before{color:#0F6E56;}
+    html[data-theme="light"] .segs button.cur{background:var(--blue);box-shadow:0 0 10px rgba(58,123,247,.5);}
+    html[data-theme="light"] .step.done i{background:#0F6E56;color:#fff;}
+    html[data-theme="light"] .wcring .fill{stroke:#0F6E56;}
+    html[data-theme="light"] .ring .fill{filter:none;}
+    html[data-theme="light"] .gauge .fill{filter:none;}
+    html[data-theme="light"] .hud{background:linear-gradient(var(--bg) 70%,transparent);}
+    html[data-theme="light"] .qwm{opacity:.09;}
+    html[data-theme="light"] .opt.sel .key,html[data-theme="light"] .btn{color:#fff;}
+    html[data-theme="light"] .shimmer{background:linear-gradient(90deg,#DCE7E2,#F7F9F8,#DCE7E2);background-size:200% 100%;}
+    .theme-fab{position:fixed;right:1rem;bottom:1rem;z-index:50;width:2.8rem;height:2.8rem;border-radius:50%;border:1px solid var(--gold-border);background:var(--card);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px -8px var(--glow);transition:transform .2s ease;}
+    .theme-fab:hover{transform:scale(1.08);}
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s;}
+    .reveal.visible{opacity:1;transform:translateY(0);}
+    .d100{transition-delay:.1s;} .d200{transition-delay:.2s;} .d300{transition-delay:.3s;}
+    [hidden]{display:none !important;}
+    @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none;}.floaty,.live-dot,.slide-in,.slide-back,.spark{animation:none;}.spinner{animation-duration:2.5s;}.meter i,.gauge .fill{transition:none;}}
+  </style>
+</head>
+<body>
+  <div id="header-container"></div>
+
+  <main class="wrap" style="padding-top:2.5rem;padding-bottom:5rem;">
+
+    <!-- Loading -->
+    <section id="v-loading" class="narrow" style="padding:6rem 0;text-align:center;">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="muted" style="margin-top:1rem;">Loading…</p>
+    </section>
+
+    <!-- Gate: sign in or request access -->
+    <section id="v-gate" hidden>
+      <div class="gate-grid">
+        <div style="position:relative;">
+          <span class="pill"><span class="live-dot"></span> Free · 35 minutes</span>
+          <h1 class="font-display hero-title">Find your <span class="grad">real</span> IELTS level.</h1>
+          <p class="hand text-gold" style="font-size:1.6rem;margin:-.25rem 0 1rem;transform:rotate(-2deg);">no guessing, just a band score →</p>
+          <p class="muted" style="line-height:1.75;max-width:30rem;">Grammar, reading and a short essay marked by an AI examiner. In half an hour you'll know where you stand and exactly what to practise first.</p>
+          <div style="margin-top:1.5rem;">
+            <div class="perk"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div><div><b>An estimated band score</b><span>Overall, plus grammar, reading and writing separately.</span></div></div>
+            <div class="perk"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></div><div><b>Real examiner-style feedback</b><span>Scored on the four official writing criteria.</span></div></div>
+            <div class="perk"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>A clear next step</b><span>We point you to the skill that will lift your score fastest.</span></div></div>
+          </div>
+        </div>
+
+        <div style="position:relative;">
+          <div id="gate-note" class="alert" hidden style="margin-bottom:1rem;"></div>
+          <div class="card" id="member-box" style="margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
+            <div>
+              <h2 class="font-display" style="font-size:1.05rem;font-weight:800;margin:0 0 .15rem;">Already registered?</h2>
+              <p class="muted" style="font-size:.875rem;margin:0;">Sign in and start right away.</p>
+            </div>
+            <a class="btn" href="../login.html">Sign in</a>
+          </div>
+
+          <form class="card glow-card" id="request-form" novalidate>
+            <h2 class="font-display" style="font-size:1.2rem;font-weight:800;margin:0 0 .25rem;">New here? Request access</h2>
+            <p class="muted" style="font-size:.875rem;margin:0 0 1.25rem;">We'll email you a personal test link once approved.</p>
+            <div style="display:grid;gap:1rem;">
+              <div><label class="lbl" for="rq-name">Full name</label><input class="field" id="rq-name" autocomplete="name" maxlength="100" required /></div>
+              <div><label class="lbl" for="rq-email">Email</label><input class="field" id="rq-email" type="email" autocomplete="email" maxlength="200" required /></div>
+              <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
+                <div><label class="lbl" for="rq-phone">Phone / WhatsApp</label><input class="field" id="rq-phone" type="tel" autocomplete="tel" maxlength="30" placeholder="optional" /></div>
+                <div><label class="lbl" for="rq-target">Target band</label>
+                  <select class="field" id="rq-target"><option value="">Not sure yet</option><option>6.0</option><option>6.5</option><option>7.0</option><option>7.5</option><option>8.0+</option></select></div>
+              </div>
+              <div><label class="lbl" for="rq-msg">Anything we should know?</label><textarea class="field" id="rq-msg" style="min-height:80px;" maxlength="1000" placeholder="optional — exam date, goals…"></textarea></div>
+            </div>
+            <div id="rq-error" class="alert" hidden style="margin-top:1rem;"></div>
+            <button class="btn btn-lg" id="rq-submit" type="submit" style="margin-top:1.25rem;width:100%;">Send my request</button>
+          </form>
+
+          <div id="rq-done" class="card glow-card" hidden style="text-align:center;padding:2.5rem 1.75rem;">
+            <div style="width:3.5rem;height:3.5rem;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;background:rgba(42,255,214,.12);border:1px solid rgba(42,255,214,.3);color:var(--teal);font-size:1.6rem;">✓</div>
+            <h2 class="font-display" style="font-size:1.4rem;font-weight:800;margin:0 0 .5rem;">Request sent</h2>
+            <p class="muted" style="line-height:1.7;margin:0;" id="rq-done-text">Check your inbox — we'll email your personal test link as soon as your request is approved.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Intro -->
+    <section id="v-intro" hidden>
+      <div style="position:relative;text-align:center;padding:1rem 0 0;">
+        <span class="floaty" style="left:4%;top:18%;font-size:1.3rem;color:var(--gold-light);" aria-hidden="true">6.5</span>
+        <span class="floaty" style="right:5%;top:8%;font-size:1.6rem;color:var(--teal);animation-delay:-2s;border-color:rgba(42,255,214,.3);" aria-hidden="true">7.5</span>
+        <span class="floaty" style="right:12%;top:62%;font-size:1.05rem;color:#8db4ff;animation-delay:-4s;border-color:rgba(58,123,247,.35);" aria-hidden="true">5.5</span>
+        <span class="floaty" style="left:11%;top:70%;font-size:1.1rem;color:var(--gold-light);animation-delay:-5s;" aria-hidden="true">8.0</span>
+        <p class="hand text-gold" id="intro-hello" style="font-size:1.8rem;margin:0;">Welcome</p>
+        <span class="pill"><span class="live-dot"></span> Placement test</span>
+        <h1 class="font-display hero-title" id="intro-title" style="max-width:46rem;margin:1rem auto;">Where do you <span class="grad">really</span> stand?</h1>
+        <p class="muted" style="line-height:1.75;max-width:36rem;margin:0 auto;">Three short sections, each with its own timer. Your answers are saved if you refresh. No dictionary, no translator — an honest result is the only useful one.</p>
+      </div>
+
+      <div class="path">
+        <div class="card hover node reveal"><div class="num">1</div><h3 class="font-display">Grammar &amp; vocabulary</h3><p>26 questions, from everyday English to exam-level.</p><span class="time">12 min</span></div>
+        <div class="card hover node reveal d100"><div class="num">2</div><h3 class="font-display">Reading</h3><p>One passage, 10 questions, True / False / Not Given included.</p><span class="time">12 min</span></div>
+        <div class="card hover node reveal d200"><div class="num">3</div><h3 class="font-display">Writing</h3><p>A short Task 2 essay of about 150 words.</p><span class="time">15 min</span></div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="btn btn-lg" id="start-btn">Start the test →</button>
+        <p class="muted" style="font-size:.8rem;margin-top:1rem;">Your result is an estimate of your level, not an official IELTS band.</p>
+      </div>
+    </section>
+
+    <!-- Test -->
+    <section id="v-test" hidden>
+      <div class="hud">
+        <div class="hud-inner">
+          <div class="steps" id="steps" aria-label="Test progress"></div>
+          <div class="ring" id="timer" role="timer" aria-live="off">
+            <svg width="64" height="64" viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="27" fill="none" stroke-width="5"/><circle class="fill" id="ring-fill" cx="32" cy="32" r="27" fill="none" stroke-width="5" stroke-dasharray="169.65" stroke-dashoffset="0"/></svg>
+            <div class="t" id="timer-text">00:00</div>
+          </div>
+        </div>
+        <div class="segs" id="segs" hidden></div>
+      </div>
+      <div id="test-body"></div>
+    </section>
+
+    <!-- Grading -->
+    <section id="v-grading" class="narrow" hidden style="padding:4rem 0;text-align:center;">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 class="font-display" style="font-size:1.6rem;font-weight:800;margin:1.5rem 0 .5rem;">Marking your test…</h2>
+      <p class="hand text-gold" id="grading-line" style="font-size:1.5rem;min-height:2rem;margin:0 0 1.5rem;">Reading your essay</p>
+      <div style="max-width:22rem;margin:0 auto;display:grid;gap:.7rem;" aria-hidden="true"><div class="shimmer"></div><div class="shimmer" style="width:80%;"></div><div class="shimmer" style="width:60%;"></div></div>
+      <div id="grading-error" hidden style="margin-top:1.5rem;">
+        <div class="alert" id="grading-error-text" style="margin-bottom:1rem;"></div>
+        <button class="btn" id="retry-btn">Try again</button>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section id="v-result" hidden></section>
+  </main>
+  <button class="theme-fab" id="themeToggle" type="button" aria-label="Switch between light and dark theme"></button>
+  <script src="../js/components.js"></script>
+  <script>
+    IELTSLab.loadNav({ basePath: '../', breadcrumb: 'Placement Test', authenticated: true, themeDefault: 'light' });
+
+    // ── Theme toggle ──────────────────────────────────────────────────────────
+    (function () {
+      const btn = document.getElementById('themeToggle');
+      const paint = () => { btn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '🌙' : '☀️'; };
+      btn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('ieltslab_theme', next);
+        paint();
+      });
+      paint();
+    })();
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = id => { ['v-loading','v-gate','v-intro','v-test','v-grading','v-result'].forEach(v => { $(v).hidden = v !== id; }); window.scrollTo({ top: 0 }); if (id === 'v-intro') observeReveals('#v-intro'); };
+    const bandClass = b => b >= 7 ? 'band-high' : b >= 5.5 ? 'band-mid' : 'band-low';
+    const bandChip = b => `<span class="band-chip ${bandClass(b)}">${Number(b).toFixed(1)}</span>`;
+    const SECTION_MINUTES = { grammar: 12, reading: 12, writing: 15 };
+    const SECTIONS = ['grammar', 'reading', 'writing'];
+    const SECTION_LABEL = { grammar: 'Grammar', reading: 'Reading', writing: 'Writing' };
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const PROGRESS_KEY = 'placement_progress';
+    const RING = 2 * Math.PI * 27;
+
+    function observeReveals(scope) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { threshold: 0.08 });
+      document.querySelectorAll(scope + ' .reveal').forEach(el => io.observe(el));
+    }
+
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem('ielts_session')); } catch { /* ignore */ }
+
+    // A guest access link (?access=…) is kept for this tab only and removed from the URL.
+    (function captureAccessToken() {
+      const url = new URL(location.href);
+      const t = url.searchParams.get('access');
+      if (t) {
+        sessionStorage.setItem('placement_access', t);
+        url.searchParams.delete('access');
+        history.replaceState(null, '', url.pathname + url.search);
+      }
+    })();
+
+    function authHeaders() {
+      const h = {};
+      const guest  = sessionStorage.getItem('placement_access');
+      const member = localStorage.getItem('ielts_auth_token');
+      if (guest)  h['x-placement-token'] = guest;
+      if (member) h['Authorization'] = 'Bearer ' + member;
+      return h;
+    }
+
+    // ── State ─────────────────────────────────────────────────────────────────
+    let test = null;
+    const S = { section: 'grammar', gi: 0, answers: {}, essay: '', deadline: 0 };
+    let tick = null, advanceTimer = null;
+
+    function saveProgress() { sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({ promptId: test?.writing.id, ...S })); }
+    function loadProgress() { try { return JSON.parse(sessionStorage.getItem(PROGRESS_KEY)); } catch { return null; } }
+
+    // ── Boot ──────────────────────────────────────────────────────────────────
+    async function boot() {
+      const saved = loadProgress();
+      const q = saved?.promptId ? '?prompt=' + encodeURIComponent(saved.promptId) : '';
+      let res, data;
+      try {
+        res = await fetch('/api/placement/test' + q, { headers: authHeaders() });
+        data = await res.json().catch(() => ({}));
+      } catch {
+        return showGate('We could not reach the server. Check your connection and refresh.');
+      }
+      if (res.status === 401) {
+        sessionStorage.removeItem('placement_access');
+        return showGate(sessionStorage.getItem('placement_was_guest') ? 'Your test link has expired. Please request a new one.' : '');
+      }
+      if (res.status === 409 && data.result) return renderResult(data.result, data.message);
+      if (!res.ok) return showGate(data.message || data.error || 'Something went wrong. Please try again.');
+
+      test = data.test;
+      if (sessionStorage.getItem('placement_access')) sessionStorage.setItem('placement_was_guest', '1');
+      const first = (session?.name || data.name || '').split(' ')[0];
+      $('intro-hello').textContent = first ? `Welcome, ${first}` : 'Welcome';
+
+      if (saved && saved.promptId === test.writing.id && SECTIONS.includes(saved.section)) {
+        Object.assign(S, { section: saved.section, gi: saved.gi || 0, answers: saved.answers || {}, essay: saved.essay || '', deadline: saved.deadline || 0 });
+        if (S.deadline) return startSection(S.section, true);
+      }
+      show('v-intro');
+    }
+
+    function showGate(note) {
+      const n = $('gate-note');
+      n.hidden = !note; n.textContent = note || '';
+      show('v-gate');
+    }
+
+    // ── Request access ────────────────────────────────────────────────────────
+    $('request-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = $('rq-error'); err.hidden = true;
+      const body = { name: $('rq-name').value.trim(), email: $('rq-email').value.trim(), phone: $('rq-phone').value.trim(), target: $('rq-target').value, message: $('rq-msg').value.trim() };
+      if (!body.name) { err.textContent = 'Please enter your name.'; err.hidden = false; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) { err.textContent = 'Please enter a valid email address.'; err.hidden = false; return; }
+      const btn = $('rq-submit'); btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const res = await fetch('/api/placement/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not send your request. Please try again.');
+        $('request-form').hidden = true; $('member-box').hidden = true;
+        if (data.status === 'approved') $('rq-done-text').textContent = 'You are already approved — we have just emailed you a fresh test link.';
+        $('rq-done').hidden = false;
+      } catch (ex) {
+        err.textContent = ex.message; err.hidden = false;
+        btn.disabled = false; btn.textContent = 'Send my request';
+      }
+    });
+
+    // ── Section flow ──────────────────────────────────────────────────────────
+    $('start-btn').addEventListener('click', () => { S.section = 'grammar'; S.gi = 0; startSection('grammar', false); });
+
+    function startSection(name, resume) {
+      S.section = name;
+      if (!resume || !S.deadline) { S.deadline = Date.now() + SECTION_MINUTES[name] * 60000; if (name !== 'grammar') S.gi = 0; }
+      saveProgress();
+      show('v-test');
+      renderSteps();
+      $('segs').hidden = name !== 'grammar';
+      if (name === 'grammar') renderGrammar(1);
+      else if (name === 'reading') renderReading();
+      else renderWriting();
+      runTimer();
+    }
+
+    function nextSection() {
+      clearTimeout(advanceTimer);
+      const i = SECTIONS.indexOf(S.section);
+      if (i < SECTIONS.length - 1) { S.deadline = 0; startSection(SECTIONS[i + 1], false); }
+      else submit();
+    }
+
+    function renderSteps() {
+      const idx = SECTIONS.indexOf(S.section);
+      $('steps').innerHTML = SECTIONS.map((s, i) =>
+        `<div class="step ${i === idx ? 'active' : i < idx ? 'done' : ''}"><i>${i < idx ? '✓' : i + 1}</i><span>${SECTION_LABEL[s]}</span></div>`).join('');
+    }
+
+    function runTimer() {
+      clearInterval(tick);
+      const ring = $('timer'), fill = $('ring-fill'), txt = $('timer-text');
+      const total = SECTION_MINUTES[S.section] * 60000;
+      fill.style.strokeDasharray = RING;
+      const paint = () => {
+        const left = Math.max(0, S.deadline - Date.now());
+        const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+        txt.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        fill.style.strokeDashoffset = RING * (1 - left / total);
+        ring.className = 'ring' + (left < 60000 ? ' critical' : left < 180000 ? ' warning' : '');
+        if (left <= 0) { clearInterval(tick); onTimeUp(); }
+      };
+      paint();
+      tick = setInterval(paint, 500);
+    }
+
+    function onTimeUp() {
+      if (S.section === 'writing') {
+        if (countWords(S.essay) < 50) {
+          const w = $('wc-warn');
+          if (w) { w.hidden = false; w.textContent = 'Time is up, but you need at least 50 words to be marked. Keep writing, then submit.'; }
+          return;
+        }
+      }
+      nextSection();
+    }
+
+    // ── Grammar ───────────────────────────────────────────────────────────────
+    function renderSegs() {
+      const list = test.grammar;
+      $('segs').innerHTML = list.map((q, i) => `<button type="button" aria-label="Question ${i + 1}" data-i="${i}" class="${i === S.gi ? 'cur' : S.answers[q.id] !== undefined ? 'done' : ''}"></button>`).join('');
+      $('segs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        const to = Number(b.dataset.i); if (to === S.gi) return;
+        clearTimeout(advanceTimer); const dir = to > S.gi ? 1 : -1; S.gi = to; saveProgress(); renderGrammar(dir);
+      }));
+    }
+
+    function renderGrammar(dir) {
+      const list = test.grammar, q = list[S.gi], last = S.gi === list.length - 1;
+      renderSegs();
+      $('test-body').innerHTML = `
+        <div class="narrow">
+          <div class="card qcard glow-card ${REDUCED ? '' : dir < 0 ? 'slide-back' : 'slide-in'}" style="padding:2rem 1.75rem;">
+            <div class="qwm" aria-hidden="true">${String(S.gi + 1).padStart(2, '0')}</div>
+            <p class="eyebrow">Question ${S.gi + 1} of ${list.length}</p>
+            <h2 class="font-display" style="font-size:clamp(1.3rem,3.2vw,1.7rem);font-weight:800;line-height:1.4;margin:.6rem 0 1.5rem;position:relative;">${esc(q.q)}</h2>
+            <div style="display:grid;gap:.7rem;" role="radiogroup" aria-label="Answer options">
+              ${q.options.map((o, i) => `<button type="button" class="opt ${S.answers[q.id] === i ? 'sel' : ''}" role="radio" aria-checked="${S.answers[q.id] === i}" data-i="${i}"><span class="key">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.25rem;">
+            <button class="btn btn-ghost" id="g-prev" ${S.gi === 0 ? 'disabled' : ''}>← Back</button>
+            <span class="kbd-hint" style="text-align:center;"><kbd>A</kbd>–<kbd>D</kbd> answer · <kbd>←</kbd> <kbd>→</kbd> move</span>
+            <button class="btn" id="g-next">${last ? 'Reading →' : 'Next →'}</button>
+          </div>
+        </div>`;
+      document.querySelectorAll('#test-body .opt').forEach(b => b.addEventListener('click', () => pickGrammar(Number(b.dataset.i))));
+      $('g-prev').addEventListener('click', () => goGrammar(-1));
+      $('g-next').addEventListener('click', () => goGrammar(1));
+    }
+
+    function pickGrammar(i) {
+      const q = test.grammar[S.gi];
+      S.answers[q.id] = i; saveProgress();
+      document.querySelectorAll('#test-body .opt').forEach((x, k) => { x.classList.toggle('sel', k === i); x.setAttribute('aria-checked', k === i); });
+      renderSegs();
+      clearTimeout(advanceTimer);
+      if (S.gi < test.grammar.length - 1) { const at = S.gi; advanceTimer = setTimeout(() => { if (S.gi === at && S.section === 'grammar') goGrammar(1); }, 420); }
+    }
+
+    function goGrammar(dir) {
+      clearTimeout(advanceTimer);
+      if (dir > 0 && S.gi === test.grammar.length - 1) return nextSection();
+      const to = S.gi + dir; if (to < 0) return;
+      S.gi = to; saveProgress(); renderGrammar(dir);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (S.section !== 'grammar' || $('v-test').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return;
+      const k = e.key.toLowerCase(), i = ['a', 'b', 'c', 'd', '1', '2', '3', '4'].indexOf(k);
+      if (i > -1) { pickGrammar(i % 4); e.preventDefault(); }
+      else if (k === 'arrowright') goGrammar(1);
+      else if (k === 'arrowleft') goGrammar(-1);
+    });
+
+    // ── Reading ───────────────────────────────────────────────────────────────
+    function renderReading() {
+      const r = test.reading;
+      const byId = Object.fromEntries(r.questions.map(q => [q.id, q]));
+      let n = 0;
+      const groups = r.groups.map(g => `
+        <div style="margin-bottom:1.75rem;">
+          <p class="muted" style="font-size:.82rem;font-weight:700;margin:0 0 1.1rem;padding-bottom:.6rem;border-bottom:1px solid var(--line);">${esc(g.instruction)}</p>
+          ${g.ids.map(id => { const q = byId[id]; n++; return `
+            <fieldset style="border:0;padding:0;margin:0 0 1.35rem;">
+              <legend style="font-size:.95rem;line-height:1.6;margin-bottom:.65rem;"><span class="qnum">${n}</span>${esc(q.q)}</legend>
+              <div style="display:grid;gap:.5rem;">
+                ${q.options.map((o, i) => `<button type="button" class="opt ${S.answers[id] === i ? 'sel' : ''}" style="padding:.7rem .9rem;font-size:.92rem;" data-q="${id}" data-i="${i}" role="radio" aria-checked="${S.answers[id] === i}"><span class="key">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
+              </div>
+            </fieldset>`; }).join('')}
+        </div>`).join('');
+      $('test-body').innerHTML = `
+        <div style="display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start;">
+          <article class="card passage passage-box glow-card">
+            <span class="pill">Reading passage</span>
+            <h2 class="font-display" style="font-size:1.6rem;font-weight:900;margin:.8rem 0 1.1rem;">${esc(r.title)}</h2>
+            ${r.passage.map(p => `<p>${esc(p)}</p>`).join('')}
+          </article>
+          <div class="card">
+            ${groups}
+            <button class="btn btn-lg" id="r-next" style="width:100%;">Continue to Writing →</button>
+          </div>
+        </div>`;
+      document.querySelectorAll('#test-body .opt').forEach(b => b.addEventListener('click', () => {
+        S.answers[b.dataset.q] = Number(b.dataset.i); saveProgress();
+        b.parentElement.querySelectorAll('.opt').forEach(x => { const on = x === b; x.classList.toggle('sel', on); x.setAttribute('aria-checked', on); });
+      }));
+      $('r-next').addEventListener('click', nextSection);
+    }
+
+    // ── Writing ───────────────────────────────────────────────────────────────
+    const countWords = t => (t.trim().match(/\S+/g) || []).length;
+    const WC_RING = 2 * Math.PI * 20;
+
+    function renderWriting() {
+      const w = test.writing;
+      $('test-body').innerHTML = `
+        <div class="narrow" style="max-width:52rem;">
+          <span class="pill">Writing · Task 2 style</span>
+          <div class="card prompt-box" style="margin:1rem 0 1.25rem;">
+            <p style="white-space:pre-line;line-height:1.8;margin:0;font-size:1.02rem;font-weight:500;">${esc(w.prompt)}</p>
+            <p class="muted hand" style="font-size:1.25rem;margin:.9rem 0 0;">give reasons for your answer &amp; include examples ✍</p>
+          </div>
+          <div class="card glow-card" style="padding:1.25rem;">
+            <label class="lbl" for="essay">Your essay</label>
+            <textarea class="field" id="essay" spellcheck="false" autocomplete="off" placeholder="Start writing here…">${esc(S.essay)}</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:.9rem;">
+              <div style="display:flex;align-items:center;gap:.75rem;">
+                <div class="wcring"><svg width="46" height="46" viewBox="0 0 46 46"><circle class="track" cx="23" cy="23" r="20" fill="none" stroke-width="4"/><circle class="fill" id="wc-fill" cx="23" cy="23" r="20" fill="none" stroke-width="4" stroke-dasharray="${WC_RING}" stroke-dashoffset="${WC_RING}"/></svg><span id="wc-num">0</span></div>
+                <div><div class="mono" id="wc" style="font-size:.78rem;font-weight:700;">0 words</div><div class="muted" style="font-size:.75rem;">Aim for ${w.minWords} · minimum 50 to submit</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="alert" id="wc-warn" hidden style="margin-top:1rem;"></div>
+          <button class="btn btn-lg" id="submit-btn" style="margin-top:1.25rem;width:100%;" disabled>Submit for marking</button>
+        </div>`;
+      const ta = $('essay');
+      const update = () => {
+        S.essay = ta.value;
+        const n = countWords(ta.value);
+        $('wc').textContent = n + (n === 1 ? ' word' : ' words') + (n >= w.minWords ? ' ✓' : '');
+        $('wc-num').textContent = n;
+        $('wc-fill').style.strokeDashoffset = WC_RING * (1 - Math.min(1, n / w.minWords));
+        $('submit-btn').disabled = n < 50;
+        saveProgress();
+      };
+      ta.addEventListener('input', update);
+      update();
+      $('submit-btn').addEventListener('click', () => {
+        if (confirm('Submit your test for marking? You cannot change your answers afterwards.')) submit();
+      });
+    }
+
+    // ── Submit ────────────────────────────────────────────────────────────────
+    const LINES = ['Reading your essay', 'Checking coherence & cohesion', 'Weighing your vocabulary', 'Counting your correct answers', 'Working out your band'];
+    let lineTimer = null;
+    async function submit() {
+      clearInterval(tick); clearTimeout(advanceTimer);
+      $('grading-error').hidden = true;
+      show('v-grading');
+      let li = 0; $('grading-line').textContent = LINES[0];
+      clearInterval(lineTimer); lineTimer = setInterval(() => { li = (li + 1) % LINES.length; $('grading-line').textContent = LINES[li]; }, 2600);
+      try {
+        const res = await fetch('/api/placement/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
+          body: JSON.stringify({ answers: S.answers, essay: S.essay, promptId: test.writing.id }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'We could not mark your test. Please try again.');
+        clearInterval(lineTimer);
+        sessionStorage.removeItem(PROGRESS_KEY);
+        localStorage.setItem('ielts_placement_result', JSON.stringify(data));
+        renderResult(data);
+      } catch (ex) {
+        clearInterval(lineTimer);
+        $('grading-error-text').textContent = ex.message;
+        $('grading-error').hidden = false;
+      }
+    }
+    $('retry-btn').addEventListener('click', submit);
+
+    // ── Result ────────────────────────────────────────────────────────────────
+    const NEXT = {
+      grammar: { title: 'Strengthen your grammar & vocabulary', text: 'Ask the IELTS expert to explain the rules you missed and give you targeted practice.', href: '../writing-clinic/chat.html', cta: 'Open the IELTS expert' },
+      reading: { title: 'Train your reading skills', text: 'Practise with a full Reading test and review how you handle True / False / Not Given.', href: '../mock-tests/reading.html', cta: 'Take a Reading test' },
+      writing: { title: 'Improve your writing', text: 'Submit an essay to the Writing Clinic for a full criterion-by-criterion correction.', href: '../writing-clinic/corrector.html', cta: 'Open the Writing Clinic' },
+    };
+    const LEVELS = ['Foundation', 'Developing', 'Competent', 'Advanced', 'Expert'];
+    const GAUGE = 2 * Math.PI * 100;
+
+    function renderResult(r, banner) {
+      const s = r.sections, c = s.writing.criteria || {};
+      const next = NEXT[r.weakest] || NEXT.writing;
+      const crit = [['Task Response', c.taskResponse], ['Coherence & Cohesion', c.coherenceCohesion], ['Lexical Resource', c.lexicalResource], ['Grammatical Range & Accuracy', c.grammaticalRange]];
+      const list = (a, cls) => (a && a.length) ? `<ul class="dots ${cls}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted" style="font-size:.9rem;margin:0;">—</p>';
+      const when = r.takenAt ? new Date(r.takenAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      const lvIdx = Math.max(0, LEVELS.indexOf(r.level));
+      const secs = [['Grammar', s.grammar.band, `${s.grammar.correct}/${s.grammar.total} correct`, ''], ['Reading', s.reading.band, `${s.reading.correct}/${s.reading.total} correct`, 'blue'], ['Writing', s.writing.band, `${s.writing.wordCount} words`, 'teal']];
+      const sparks = (r.overall >= 6.5 && !REDUCED && !banner) ? Array.from({ length: 22 }, (_, i) => {
+        const a = (i / 22) * Math.PI * 2, d = 110 + (i % 4) * 28;
+        return `<i class="spark" style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d - 40)}px;background:${['var(--gold)', 'var(--teal)', 'var(--blue)', 'var(--gold-light)'][i % 4]};animation-delay:${(i % 6) * 0.05 + 0.5}s"></i>`;
+      }).join('') : '';
+
+      $('v-result').innerHTML = `
+        <div class="narrow" style="max-width:56rem;">
+          ${banner ? `<div class="ok-box" style="margin-bottom:1.25rem;">${esc(banner)} Here is your result from ${esc(when)}.</div>` : ''}
+          <div class="card glow-card reveal" style="text-align:center;padding:2.5rem 1.5rem 2rem;overflow:hidden;">
+            ${sparks}
+            <span class="pill">Your estimated level</span>
+            <div class="gauge" style="margin-top:1.5rem;">
+              <svg viewBox="0 0 240 240"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#52C7A6"/><stop offset=".6" stop-color="#2E9E82"/><stop offset="1" stop-color="#3A7BF7"/></linearGradient></defs>
+                <circle class="track" cx="120" cy="120" r="100" fill="none" stroke-width="14"/>
+                <circle class="fill" id="g-fill" cx="120" cy="120" r="100" fill="none" stroke-width="14" stroke-dasharray="${GAUGE}" stroke-dashoffset="${GAUGE}"/></svg>
+              <div class="mid"><div class="num grad" id="g-num">0.0</div><div class="mono muted" style="font-size:.7rem;letter-spacing:.14em;margin-top:.4rem;">OVERALL BAND</div></div>
+            </div>
+            <h1 class="font-display" style="font-size:1.8rem;font-weight:900;margin:1.25rem 0 .6rem;">${esc(r.level)}</h1>
+            <p class="muted" style="line-height:1.75;max-width:36rem;margin:0 auto;">${esc(r.summary)}</p>
+            <div class="ladder" aria-label="Level scale">${LEVELS.map((l, i) => `<div class="${i === lvIdx ? 'me' : i < lvIdx ? 'on' : ''}">${l}</div>`).join('')}</div>
+          </div>
+
+          <div class="reveal d100" style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:1rem;">
+            ${secs.map(([n, b, sub, tone]) => `
+              <div class="card hover" style="padding:1.25rem;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;font-family:'Satoshi',sans-serif;">${n}</span>${bandChip(b)}</div>
+                <div class="meter ${tone}"><i data-w="${Math.round(b / 9 * 100)}"></i></div><p class="muted mono" style="font-size:.7rem;margin:.7rem 0 0;">${sub}</p></div>`).join('')}
+          </div>
+
+          <div class="card reveal" style="margin-top:1rem;">
+            <h2 class="font-display" style="font-size:1.1rem;font-weight:800;margin:0 0 .5rem;">Writing breakdown</h2>
+            ${crit.map(([n, b]) => `<div style="padding:.7rem 0;border-bottom:1px solid var(--line);"><div style="display:flex;justify-content:space-between;align-items:center;font-size:.9rem;"><span>${n}</span>${bandChip(b ?? 0)}</div><div class="meter teal" style="height:5px;margin-top:.5rem;"><i data-w="${Math.round((b || 0) / 9 * 100)}"></i></div></div>`).join('')}
+          </div>
+
+          <div class="reveal" style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:1rem;">
+            <div class="card"><h2 class="font-display" style="font-size:1.1rem;font-weight:800;margin:0 0 .9rem;">What you do well</h2>${list(r.strengths, 'good')}</div>
+            <div class="card"><h2 class="font-display" style="font-size:1.1rem;font-weight:800;margin:0 0 .9rem;">What to work on</h2>${list(r.weaknesses, 'todo')}</div>
+          </div>
+
+          <div class="card glow-card hover reveal" style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;justify-content:space-between;padding:1.75rem;">
+            <div style="flex:1 1 260px;"><span class="eyebrow">Your next step</span><h2 class="font-display" style="font-size:1.3rem;font-weight:800;margin:.45rem 0;">${esc(next.title)}</h2><p class="muted" style="font-size:.92rem;line-height:1.6;margin:0;">${esc(next.text)}</p></div>
+            <a class="btn btn-lg" href="${next.href}">${esc(next.cta)} →</a>
+          </div>
+          <p class="muted" style="font-size:.8rem;margin-top:1.25rem;text-align:center;">This is an estimate based on a short test. Your official IELTS band may differ. You can retake the placement test after 30 days.</p>
+        </div>`;
+      show('v-result');
+      observeReveals('#v-result');
+      requestAnimationFrame(() => setTimeout(() => {
+        const g = $('g-fill'); if (g) g.style.strokeDashoffset = GAUGE * (1 - r.overall / 9);
+        document.querySelectorAll('#v-result .meter i').forEach(i => { i.style.width = i.dataset.w + '%'; });
+        countUp($('g-num'), r.overall);
+      }, 250));
+    }
+
+    function countUp(el, to) {
+      if (!el) return;
+      if (REDUCED) { el.textContent = to.toFixed(1); return; }
+      const t0 = performance.now(), dur = 1500;
+      const f = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = (to * e).toFixed(1); if (p < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

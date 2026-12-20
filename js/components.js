@@ -133,6 +133,7 @@
     if (href.includes('mock-tests') && p.includes('mock-tests')) return 'ielts-active';
     if (href.includes('guide') && p.includes('guide')) return 'ielts-active';
     if (href.includes('pricing') && p.includes('pricing')) return 'ielts-active';
+    if (href.includes('placement-test') && p.includes('placement-test')) return 'ielts-active';
     return '';
   }
 
@@ -142,6 +143,7 @@
     const mocks  = getActiveClass('/mock-tests/');
     const guide  = getActiveClass('/guide/');
     const price  = getActiveClass('/pricing.html');
+    const place  = getActiveClass('/placement-test/');
 
     return `
       ${NAV_CSS}
@@ -158,6 +160,7 @@
             <a href="/pricing.html"                     class="ielts-nav-link ${price}">Pricing</a>
             <a href="/writing-clinic/corrector.html"    class="ielts-nav-link ${clinic}">Writing Clinic</a>
             <a href="/mock-tests/index.html"            class="ielts-nav-link ${mocks}">Mock Tests</a>
+            <a href="/placement-test/"                  class="ielts-nav-link ${place}">Placement Test</a>
           </div>
 
           <div class="ielts-nav-right">
@@ -190,6 +193,7 @@
           <a href="/pricing.html"                  class="ielts-nav-link ${price}"  role="menuitem">Pricing</a>
           <a href="/writing-clinic/corrector.html" class="ielts-nav-link ${clinic}" role="menuitem">Writing Clinic</a>
           <a href="/mock-tests/index.html"         class="ielts-nav-link ${mocks}"  role="menuitem">Mock Tests</a>
+          <a href="/placement-test/"               class="ielts-nav-link ${place}"  role="menuitem">Placement Test</a>
           <div class="ielts-drawer-divider"></div>
           <a href="/writing-clinic/corrector.html" class="ielts-nav-cta" role="menuitem">My Dashboard →</a>
         </div>
