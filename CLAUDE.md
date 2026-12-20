@@ -40,6 +40,12 @@ IELTS Lab is a premium IELTS preparation platform. It has:
 | POST | `/api/ielts-expert` | IELTS chat agent (writing-clinic) |
 | POST | `/api/plan/generate` | Build a preparation plan from `{ profile }` |
 | POST | `/api/plan/revise` | Change a plan from chat: `{ plan, instruction }` → `{ changed, summary, weeks }` or `{ changed:false, reply }` |
+| POST | `/api/placement/request` | Non-member asks for a placement test → emails the inbox(es) an approve link |
+| GET/POST | `/api/placement/approve` | Confirmation page / approve → emails the student a personal test link |
+| GET | `/api/placement/test` | Placement questions (no answers). Auth: member Bearer token or `x-placement-token` |
+| POST | `/api/placement/submit` | Marks the test. Student gets only grammar + reading (`status:'pending'`); the writing result waits for a teacher |
+| GET/POST | `/api/placement/review`, `/api/placement/release` | Teacher page (answers, essay, editable AI marking) → Release emails the student a result link |
+| GET | `/api/placement/result?t=` | Released result for the link in the student's email |
 | POST | `/api/mock/generate-question` | Generate mock test question |
 | POST | `/api/mock/grade` | Grade mock test answer |
 
@@ -161,6 +167,7 @@ const firstName = (session.name || 'Student').split(' ')[0];
 | `ieltslab_theme` | `'light'` \| `'dark'` | Theme preference |
 | `ielts_mock_results` | Array of result objects | Past mock test scores |
 | `ielts_prep_plan` | `{ title, summary, tips, weeks[{ focus, days[{ date, dow, type, sessions[] }] }], profile }` | Preparation plan (IELTS chat) |
+| `ielts_placement_result` | Result from `/api/placement/submit` (pending: grammar + reading only) | Latest placement test result |
 | `mockTestSetup` | sessionStorage: `{ mode, skill, type, startedAt, completedSkills }` | Active test session |
 
 ## Code Quality Rules

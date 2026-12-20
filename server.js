@@ -115,6 +115,10 @@ async function initDB() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS placement_results_email_idx ON placement_results (email, created_at DESC);
+    ALTER TABLE placement_results ADD COLUMN IF NOT EXISTS answers JSONB;
+    ALTER TABLE placement_results ADD COLUMN IF NOT EXISTS essay TEXT;
+    ALTER TABLE placement_results ADD COLUMN IF NOT EXISTS prompt_id TEXT;
+    ALTER TABLE placement_results ADD COLUMN IF NOT EXISTS released_at TIMESTAMPTZ;
     -- Sign-in tracking (admin user list)
     ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider TEXT DEFAULT 'email';
@@ -3138,10 +3142,18 @@ app.get('/api/mock-test-copy', async (_req, res) => {
 
 // Inbox for placement requests and results. Separate from ADMIN_EMAIL on purpose:
 // that variable also decides who may open the admin panel.
-const PLACEMENT_INBOX = process.env.PLACEMENT_INBOX || 'ielts.lab26@gmail.com';
+// PLACEMENT_INBOX may hold several comma-separated addresses; each gets every notification.
+const PLACEMENT_INBOXES = (process.env.PLACEMENT_INBOX || 'ielts.lab26@gmail.com').split(',').map(x => x.trim()).filter(Boolean);
+async function notifyInbox(subject, html, replyTo) {
+  const out = await Promise.allSettled(PLACEMENT_INBOXES.map(to => sendEmail(to, subject, html, replyTo)));
+  out.forEach(o => { if (o.status === 'rejected') console.error('[placement] inbox email failed:', o.reason?.message); });
+  if (out.every(o => o.status === 'rejected')) throw out[0].reason;
+}
 const PLACEMENT_COOLDOWN_DAYS = 30;
 const PLACEMENT_ACCESS_TTL    = 14 * 24 * 60 * 60 * 1000;
 const PLACEMENT_APPROVE_TTL   = 14 * 24 * 60 * 60 * 1000;
+const PLACEMENT_REVIEW_TTL    = 30 * 24 * 60 * 60 * 1000;
+const PLACEMENT_RESULT_TTL    = 90 * 24 * 60 * 60 * 1000;
 
 function appBase(req) {
   return process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
@@ -3243,7 +3255,6 @@ app.post('/api/placement/request', async (req, res) => {
 
     const approveToken = signScoped('placement-approve', { email: safeEmail, name: safeName }, PLACEMENT_APPROVE_TTL);
     const approveLink  = `${appBase(req)}/api/placement/approve?t=${encodeURIComponent(approveToken)}`;
-    const adminEmail   = PLACEMENT_INBOX;
 
     const adminHtml = `
       <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;">
@@ -3266,7 +3277,7 @@ app.post('/api/placement/request', async (req, res) => {
       </div>`;
 
     await Promise.all([
-      sendEmail(adminEmail, `Placement test request — ${safeName}`, adminHtml, safeEmail),
+      notifyInbox(`Placement test request — ${safeName}`, adminHtml, safeEmail),
       sendEmail(safeEmail, 'Placement test request received — IELTS Lab', studentHtml),
     ]);
     res.json({ ok: true, status: 'pending' });
@@ -3327,24 +3338,90 @@ app.post('/api/placement/approve', async (req, res) => {
   }
 });
 
+// ── Result storage (Postgres; in-memory fallback for local development) ────────
+const memResults = [];
+async function pSave(r) {
+  if (db) {
+    const q = await db.query(
+      `INSERT INTO placement_results (email, name, overall, grammar_band, reading_band, writing_band, level, payload, answers, essay, prompt_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id, created_at`,
+      [r.email, r.name, r.overall, r.gBand, r.rBand, r.wBand, r.level, JSON.stringify(r.payload), JSON.stringify(r.answers), r.essay, r.promptId]
+    );
+    return { id: q.rows[0].id, created_at: q.rows[0].created_at };
+  }
+  const row = { id: memResults.length + 1, email: r.email, name: r.name, payload: r.payload, answers: r.answers, essay: r.essay, prompt_id: r.promptId, released_at: null, created_at: new Date() };
+  memResults.push(row);
+  return { id: row.id, created_at: row.created_at };
+}
+async function pGet(id) {
+  const n = Number(id);
+  if (!Number.isInteger(n)) return null;
+  if (db) return (await db.query('SELECT * FROM placement_results WHERE id=$1', [n])).rows[0] || null;
+  return memResults.find(r => r.id === n) || null;
+}
+async function pLatest(email, days) {
+  if (db) {
+    const q = await db.query(
+      `SELECT * FROM placement_results WHERE email=$1 AND created_at > NOW() - ($2 || ' days')::interval ORDER BY created_at DESC LIMIT 1`,
+      [email, String(days)]
+    );
+    return q.rows[0] || null;
+  }
+  const cutoff = Date.now() - days * 86400000;
+  return [...memResults].reverse().find(r => r.email === email && r.created_at.getTime() > cutoff) || null;
+}
+async function pRelease(id, payload) {
+  const w = payload.sections.writing.band;
+  if (db) {
+    const q = await db.query(
+      `UPDATE placement_results SET payload=$2, overall=$3, writing_band=$4, level=$5, released_at=NOW()
+       WHERE id=$1 AND released_at IS NULL RETURNING id`,
+      [id, JSON.stringify(payload), payload.overall, w, payload.level]
+    );
+    return q.rowCount > 0;
+  }
+  const row = memResults.find(r => r.id === Number(id));
+  if (!row || row.released_at) return false;
+  row.payload = payload; row.released_at = new Date();
+  return true;
+}
+
+// What a student may see. Until a teacher releases the writing result they get
+// grammar and reading only — never the writing band, overall band or level.
+function studentView(row) {
+  const p = row.payload || {};
+  if (row.released_at) return { ...p, status: 'released' };
+  return { status: 'pending', takenAt: p.takenAt, sections: { grammar: p.sections.grammar, reading: p.sections.reading } };
+}
+
+// Combine section bands + writing criteria into the final result object.
+function composeResult(base, criteria, text) {
+  const wBand = snapToIELTSBand(Object.values(criteria).reduce((a, b) => a + b, 0) / 4);
+  const gBand = base.sections.grammar.band, rBand = base.sections.reading.band;
+  const weighted = 0.3 * gBand + 0.3 * rBand + 0.4 * wBand;
+  const overall  = snapToIELTSBand(Math.min(weighted, wBand + 0.5));
+  const weakest  = Object.entries({ grammar: gBand, reading: rBand, writing: wBand }).sort((a, b) => a[1] - b[1])[0][0];
+  return {
+    ...base,
+    overall,
+    level: placementLevel(overall),
+    weakest,
+    sections: { ...base.sections, writing: { ...base.sections.writing, band: wBand, criteria } },
+    strengths: text.strengths, weaknesses: text.weaknesses, summary: text.summary,
+  };
+}
+
 // GET /api/placement/test — questions without answers ────────────────────────
 app.get('/api/placement/test', placementAccess, async (req, res) => {
   try {
-    if (db) {
-      const r = await db.query(
-        `SELECT payload, created_at FROM placement_results
-         WHERE email=$1 AND created_at > NOW() - ($2 || ' days')::interval
-         ORDER BY created_at DESC LIMIT 1`,
-        [req.placementEmail, String(PLACEMENT_COOLDOWN_DAYS)]
-      );
-      if (r.rows.length) {
-        return res.status(409).json({
-          error: 'already_taken',
-          message: `You already took the placement test in the last ${PLACEMENT_COOLDOWN_DAYS} days.`,
-          result: r.rows[0].payload,
-          taken_at: r.rows[0].created_at,
-        });
-      }
+    const prev = await pLatest(req.placementEmail, PLACEMENT_COOLDOWN_DAYS);
+    if (prev) {
+      return res.status(409).json({
+        error: 'already_taken',
+        message: `You already took the placement test in the last ${PLACEMENT_COOLDOWN_DAYS} days.`,
+        result: studentView(prev),
+        taken_at: prev.created_at,
+      });
     }
     const prompt = WRITING_PROMPTS.find(p => p.id === req.query.prompt)
       || WRITING_PROMPTS[crypto.randomInt(WRITING_PROMPTS.length)];
@@ -3432,50 +3509,204 @@ app.post('/api/placement/submit', placementAccess, async (req, res) => {
       lexicalResource:   clampBand(graded.lexical_resource),
       grammaticalRange:  clampBand(graded.grammatical_range),
     };
-    const wBand = snapToIELTSBand(Object.values(criteria).reduce((a, b) => a + b, 0) / 4);
-
-    // Writing carries the most weight; overall can't run more than half a band above writing.
-    const weighted = 0.3 * gBand + 0.3 * rBand + 0.4 * wBand;
-    const overall  = snapToIELTSBand(Math.min(weighted, wBand + 0.5));
-
-    const sections = { grammar: gBand, reading: rBand, writing: wBand };
-    const weakest  = Object.entries(sections).sort((a, b) => a[1] - b[1])[0][0];
     const list = v => (Array.isArray(v) ? v : []).slice(0, 3).map(x => sanitizeInput(String(x), 300)).filter(Boolean);
 
-    const result = {
-      overall,
-      level: placementLevel(overall),
-      weakest,
+    const base = {
       sections: {
         grammar: { band: gBand, correct: gCorrect, total: GRAMMAR.length },
         reading: { band: rBand, correct: rCorrect, total: READING.questions.length },
-        writing: { band: wBand, wordCount, criteria },
+        writing: { wordCount },
       },
+      takenAt: new Date().toISOString(),
+    };
+    const draft = composeResult(base, criteria, {
       strengths:  list(graded.strengths),
       weaknesses: list(graded.weaknesses),
       summary:    sanitizeInput(String(graded.summary || ''), 800),
-      takenAt:    new Date().toISOString(),
-    };
+    });
+    const wBand = draft.sections.writing.band;
 
-    if (db) {
-      await db.query(
-        `INSERT INTO placement_results (email, name, overall, grammar_band, reading_band, writing_band, level, payload)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-        [req.placementEmail, req.placementName, overall, gBand, rBand, wBand, result.level, JSON.stringify(result)]
-      ).catch(e => console.error('[placement/save]', e.message));
-    }
+    // Keep every answer so the teacher can review them. The student only gets
+    // grammar + reading back; the writing result waits for a teacher to release it.
+    const cleanAnswers = {};
+    [...GRAMMAR, ...READING.questions].forEach(q => { const n = Number(answers[q.id]); if (Number.isInteger(n)) cleanAnswers[q.id] = n; });
+    const saved = await pSave({
+      email: req.placementEmail, name: req.placementName,
+      overall: draft.overall, gBand, rBand, wBand, level: draft.level,
+      payload: draft, answers: cleanAnswers, essay: essayText, promptId: prompt.id,
+    });
 
-    // Lead notification — fire and forget
+    const reviewToken = signScoped('placement-review', { id: saved.id, email: req.placementEmail }, PLACEMENT_REVIEW_TTL);
+    const reviewLink  = `${appBase(req)}/api/placement/review?t=${encodeURIComponent(reviewToken)}`;
+    const who = escHtml(req.placementName || req.placementEmail);
+    notifyInbox(
+      `Placement test to review: ${req.placementName || req.placementEmail}`,
+      `<div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:28px;background:#f9f9f9;border-radius:12px;font-size:14px;line-height:1.7;color:#1B2B4B;">
+         <h2 style="margin:0 0 12px;">New placement test to review</h2>
+         <b>${who}</b> (${escHtml(req.placementEmail)})<br>
+         Grammar <b>${gCorrect}/${GRAMMAR.length}</b> · Reading <b>${rCorrect}/${READING.questions.length}</b> · Essay ${wordCount} words<br>
+         AI draft: Writing <b>${wBand}</b> · Overall <b>${draft.overall}</b> (${draft.level})
+         <p style="margin:22px 0;"><a href="${escHtml(reviewLink)}" style="background:#2E9E82;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px;display:inline-block;">Open answers &amp; release result</a></p>
+         <p style="font-size:12px;color:#6B7280;">The student has seen only their grammar and reading scores. Nothing about writing is sent until you press Release.</p>
+       </div>`,
+      req.placementEmail
+    ).catch(e => console.error('[placement/notify]', e.message));
+
     sendEmail(
-      PLACEMENT_INBOX,
-      `Placement result: ${req.placementEmail} — Band ${overall}`,
-      `<div style="font-family:sans-serif;font-size:14px;line-height:1.7;"><b>${escHtml(req.placementName || req.placementEmail)}</b> (${escHtml(req.placementEmail)})<br>
-       Overall <b>${overall}</b> (${result.level}) · Grammar ${gBand} · Reading ${rBand} · Writing ${wBand}<br>Weakest: ${weakest}</div>`
+      req.placementEmail,
+      'We received your IELTS Lab placement test',
+      `<div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;">
+         <h2 style="color:#1B2B4B;margin-bottom:8px;">Your test is with our teacher</h2>
+         <p style="color:#3D4451;line-height:1.7;">Hi ${who}, thank you for completing the placement test. Your grammar and reading scores are on the results page. A teacher is now checking your writing, and we'll email you the full result with your level and feedback within 24 hours.<br/><br/>— The IELTS Lab Team</p>
+       </div>`
     ).catch(() => {});
 
+    const result = studentView({ payload: draft, released_at: null });
     res.json(result);
   } catch (err) {
     safeErr(res, err, 'placement/submit');
+  }
+});
+
+// ── Teacher review: answers + AI draft, then release the result ─────────────────
+const reviewShell = body => `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Review placement test</title>
+  <style>
+    *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#F7F9F8;color:#102F43;margin:0;padding:24px 16px 80px;line-height:1.55}
+    .w{max-width:820px;margin:0 auto}h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.05rem;margin:0 0 .75rem}
+    .c{background:#fff;border:1px solid #DCE7E2;border-radius:16px;padding:1.25rem 1.4rem;margin-top:1rem}
+    .m{color:#5b7083;font-size:.9rem}table{width:100%;border-collapse:collapse;font-size:.88rem}
+    td,th{padding:.45rem .5rem;border-bottom:1px solid #DCE7E2;text-align:left;vertical-align:top}th{color:#5b7083;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+    .ok{color:#0F6E56;font-weight:700}.no{color:#B42318;font-weight:700}tr.bad td{background:#FEF3F2}
+    .essay{white-space:pre-wrap;background:#F7F9F8;border-radius:10px;padding:1rem;border:1px solid #DCE7E2}
+    label{display:block;font-weight:600;font-size:.85rem;margin:.9rem 0 .3rem}select,textarea{width:100%;font:inherit;padding:.6rem .7rem;border:1px solid #c5d3cc;border-radius:10px;background:#fff;color:inherit}
+    textarea{min-height:90px;resize:vertical}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem}
+    button{background:#2E9E82;color:#fff;border:0;border-radius:10px;font-weight:700;padding:14px 26px;font-size:1rem;cursor:pointer;margin-top:1.25rem}
+    button:disabled{opacity:.6;cursor:default}.big{font-size:2rem;font-weight:900;color:#0F6E56}.msg{margin-top:1rem;font-weight:600}
+  </style></head><body><div class="w">${body}</div></body></html>`;
+
+app.get('/api/placement/review', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const t = String(req.query.t || '');
+  const tok = verifyScoped('placement-review', t);
+  if (!tok) return res.status(400).send(reviewShell('<h1>Link expired or invalid</h1><p class="m">Open the latest review email for this student.</p>'));
+  try {
+    const row = await pGet(tok.id);
+    if (!row) return res.status(404).send(reviewShell('<h1>Result not found</h1>'));
+    const p = row.payload, a = row.answers || {};
+    const rows = list => list.map((q, i) => {
+      const mine = Number.isInteger(a[q.id]) ? q.options[a[q.id]] : null;
+      const right = Number(a[q.id]) === q.answer;
+      return `<tr class="${right ? '' : 'bad'}"><td>${i + 1}</td><td>${escHtml(q.q)}</td><td>${mine == null ? '<i>no answer</i>' : escHtml(mine)}</td><td>${right ? '<span class="ok">✓</span>' : `<span class="no">✗</span> ${escHtml(q.options[q.answer])}`}</td></tr>`;
+    }).join('');
+    const table = list => `<table><tr><th>#</th><th>Question</th><th>Student answer</th><th>Correct</th></tr>${rows(list)}</table>`;
+    const prompt = WRITING_PROMPTS.find(x => x.id === row.prompt_id);
+    const c = p.sections.writing.criteria || {};
+    const opts = v => { let o = ''; for (let b = 1; b <= 9; b += 0.5) o += `<option value="${b}"${b === v ? ' selected' : ''}>${b.toFixed(1)}</option>`; return o; };
+    const crit = [['taskResponse', 'Task Response'], ['coherenceCohesion', 'Coherence & Cohesion'], ['lexicalResource', 'Lexical Resource'], ['grammaticalRange', 'Grammatical Range & Accuracy']];
+    const released = !!row.released_at;
+
+    res.send(reviewShell(`
+      <h1>${escHtml(row.name || row.email)}</h1>
+      <p class="m">${escHtml(row.email)} · taken ${escHtml(new Date(row.created_at).toUTCString())}</p>
+      <div class="c"><h2>Objective sections</h2>
+        <p>Grammar <b>${p.sections.grammar.correct}/${p.sections.grammar.total}</b> (band ${p.sections.grammar.band}) · Reading <b>${p.sections.reading.correct}/${p.sections.reading.total}</b> (band ${p.sections.reading.band})</p></div>
+      <div class="c"><h2>Grammar answers</h2>${table(GRAMMAR)}</div>
+      <div class="c"><h2>Reading answers</h2>${table(READING.questions)}</div>
+      <div class="c"><h2>Essay (${p.sections.writing.wordCount} words)</h2>
+        <p class="m"><b>Question:</b> ${escHtml(prompt ? prompt.prompt : '')}</p><div class="essay">${escHtml(row.essay || '')}</div></div>
+      <div class="c"><h2>${released ? 'Released result' : 'Your marking (AI draft, edit as needed)'}</h2>
+        ${released ? `<p class="m">Released on ${escHtml(new Date(row.released_at).toUTCString())}. Writing ${p.sections.writing.band} · Overall <b>${p.overall}</b> (${escHtml(p.level)}).</p>` : `
+        <div class="g">${crit.map(([k, n]) => `<div><label for="c-${k}">${n}</label><select id="c-${k}" data-k="${k}">${opts(Number(c[k]) || 5)}</select></div>`).join('')}</div>
+        <p class="m" style="margin-top:1rem;">Writing band <span class="big" id="wb">–</span> · Overall <span class="big" id="ob">–</span> <span id="lv" class="m"></span></p>
+        <label for="sum">Summary shown to the student</label><textarea id="sum">${escHtml(p.summary || '')}</textarea>
+        <label for="str">What they do well (one per line)</label><textarea id="str">${escHtml((p.strengths || []).join('\n'))}</textarea>
+        <label for="wk">What to work on (one per line)</label><textarea id="wk">${escHtml((p.weaknesses || []).join('\n'))}</textarea>
+        <button id="go">Release result &amp; email the student</button><p class="msg" id="msg"></p>`}
+      </div>
+      ${released ? '' : `<script>
+        (function () {
+          var G = ${Number(p.sections.grammar.band)}, R = ${Number(p.sections.reading.band)}, T = ${JSON.stringify(t).replace(/</g, '\\u003c')};
+          var sels = Array.prototype.slice.call(document.querySelectorAll('select[data-k]'));
+          function snap(x) { return Math.round(x * 2) / 2; }
+          function levelOf(b) { return b < 4.5 ? 'Foundation' : b < 5.5 ? 'Developing' : b < 6.5 ? 'Competent' : b < 8 ? 'Advanced' : 'Expert'; }
+          function calc() {
+            var w = snap(sels.reduce(function (n, s) { return n + Number(s.value); }, 0) / 4);
+            var o = snap(Math.min(0.3 * G + 0.3 * R + 0.4 * w, w + 0.5));
+            document.getElementById('wb').textContent = w.toFixed(1);
+            document.getElementById('ob').textContent = o.toFixed(1);
+            document.getElementById('lv').textContent = levelOf(o);
+          }
+          sels.forEach(function (s) { s.addEventListener('change', calc); }); calc();
+          function lines(id) { return document.getElementById(id).value.split('\\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+          document.getElementById('go').addEventListener('click', async function () {
+            var b = this, m = document.getElementById('msg');
+            if (!confirm('Release this result and email it to the student now?')) return;
+            b.disabled = true; m.textContent = 'Releasing…';
+            var criteria = {}; sels.forEach(function (s) { criteria[s.dataset.k] = Number(s.value); });
+            try {
+              var r = await fetch('/api/placement/release', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ t: T, criteria: criteria, summary: document.getElementById('sum').value, strengths: lines('str'), weaknesses: lines('wk') }) });
+              var d = await r.json().catch(function () { return {}; });
+              if (!r.ok) throw new Error(d.error || 'Could not release.');
+              b.hidden = true;
+              m.textContent = d.emailed ? 'Released. The student has been emailed their result.' : 'Released, but the email to the student failed. Send them this link yourself: ' + d.link;
+            } catch (e) { m.textContent = e.message; b.disabled = false; }
+          });
+        })();
+      </script>`}`));
+  } catch (err) {
+    console.error('[placement/review]', err.message);
+    res.status(500).send(reviewShell('<h1>Something went wrong</h1>'));
+  }
+});
+
+app.post('/api/placement/release', async (req, res) => {
+  const tok = verifyScoped('placement-review', req.body?.t);
+  if (!tok) return res.status(400).json({ error: 'This review link has expired or is invalid.' });
+  try {
+    const row = await pGet(tok.id);
+    if (!row) return res.status(404).json({ error: 'Result not found.' });
+    if (row.released_at) return res.status(409).json({ error: 'This result was already released.' });
+    const b = req.body || {};
+    const cr = b.criteria || {};
+    const criteria = {
+      taskResponse: clampBand(cr.taskResponse), coherenceCohesion: clampBand(cr.coherenceCohesion),
+      lexicalResource: clampBand(cr.lexicalResource), grammaticalRange: clampBand(cr.grammaticalRange),
+    };
+    const list = v => (Array.isArray(v) ? v : []).slice(0, 5).map(x => sanitizeInput(String(x), 300)).filter(Boolean);
+    const payload = composeResult(row.payload, criteria, {
+      strengths: list(b.strengths), weaknesses: list(b.weaknesses), summary: sanitizeInput(String(b.summary || ''), 800),
+    });
+    payload.releasedAt = new Date().toISOString();
+    if (!(await pRelease(row.id, payload))) return res.status(409).json({ error: 'This result was already released.' });
+
+    const link = `${appBase(req)}/placement-test/?result=${encodeURIComponent(signScoped('placement-result', { id: row.id, email: row.email }, PLACEMENT_RESULT_TTL))}`;
+    let emailed = true;
+    try {
+      await sendEmail(row.email, 'Your IELTS Lab placement result is ready',
+        `<div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;">
+           <h2 style="color:#1B2B4B;margin-bottom:8px;">Your placement result is ready</h2>
+           <p style="color:#3D4451;line-height:1.7;">Hi ${escHtml(row.name || 'there')}, our teacher has checked your writing. Your estimated level is <b>${escHtml(payload.level)}</b> (band ${payload.overall}).</p>
+           <p style="margin:24px 0;"><a href="${escHtml(link)}" style="background:#2E9E82;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px;display:inline-block;">See my full result</a></p>
+           <p style="color:#6B7280;font-size:12px;">This is an estimate from a short test; your official IELTS band may differ.</p></div>`);
+    } catch (e) { emailed = false; console.error('[placement/release] student email failed:', e.message); }
+    res.json({ ok: true, emailed, link: emailed ? undefined : link });
+  } catch (err) {
+    safeErr(res, err, 'placement/release');
+  }
+});
+
+// GET /api/placement/result?t=… — released result for the link in the student's email
+app.get('/api/placement/result', async (req, res) => {
+  const tok = verifyScoped('placement-result', String(req.query.t || ''));
+  if (!tok) return res.status(401).json({ error: 'This result link has expired. Sign in or request a new link.' });
+  try {
+    const row = await pGet(tok.id);
+    if (!row || !row.released_at) return res.status(404).json({ error: 'Result not ready yet.' });
+    res.set('Cache-Control', 'no-store');
+    res.json(studentView(row));
+  } catch (err) {
+    safeErr(res, err, 'placement/result', 500);
   }
 });
 

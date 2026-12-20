@@ -363,14 +363,15 @@
     try { session = JSON.parse(localStorage.getItem('ielts_session')); } catch { /* ignore */ }
 
     // A guest access link (?access=…) is kept for this tab only and removed from the URL.
+    // A result link (?result=…) from the "your result is ready" email opens the released result.
+    let RESULT_TOKEN = null;
     (function captureAccessToken() {
       const url = new URL(location.href);
       const t = url.searchParams.get('access');
-      if (t) {
-        sessionStorage.setItem('placement_access', t);
-        url.searchParams.delete('access');
-        history.replaceState(null, '', url.pathname + url.search);
-      }
+      const r = url.searchParams.get('result');
+      if (t) { sessionStorage.setItem('placement_access', t); url.searchParams.delete('access'); }
+      if (r) { RESULT_TOKEN = r; url.searchParams.delete('result'); }
+      if (t || r) history.replaceState(null, '', url.pathname + url.search);
     })();
 
     function authHeaders() {
@@ -392,6 +393,14 @@
 
     // ── Boot ──────────────────────────────────────────────────────────────────
     async function boot() {
+      if (RESULT_TOKEN) {
+        try {
+          const rr = await fetch('/api/placement/result?t=' + encodeURIComponent(RESULT_TOKEN));
+          const rd = await rr.json().catch(() => ({}));
+          if (rr.ok) return renderResult(rd);
+          return showGate(rd.error || 'We could not open that result link.');
+        } catch { return showGate('We could not reach the server. Check your connection and refresh.'); }
+      }
       const saved = loadProgress();
       const q = saved?.promptId ? '?prompt=' + encodeURIComponent(saved.promptId) : '';
       let res, data;
@@ -678,7 +687,37 @@
     const LEVELS = ['Foundation', 'Developing', 'Competent', 'Advanced', 'Expert'];
     const GAUGE = 2 * Math.PI * 100;
 
+    function renderPending(r, banner) {
+      const s = r.sections;
+      const when = r.takenAt ? new Date(r.takenAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      const secs = [['Grammar', s.grammar, ''], ['Reading', s.reading, 'blue']];
+      $('v-result').innerHTML = `
+        <div class="narrow" style="max-width:48rem;">
+          ${banner ? `<div class="ok-box" style="margin-bottom:1.25rem;">${esc(banner)} Here is where your test from ${esc(when)} stands.</div>` : ''}
+          <div class="card glow-card reveal" style="text-align:center;padding:2.5rem 1.5rem 2rem;">
+            <span class="pill">Test received</span>
+            <h1 class="font-display" style="font-size:1.8rem;font-weight:900;margin:1.1rem 0 .6rem;">Your writing is with our teacher</h1>
+            <p class="muted" style="line-height:1.75;max-width:34rem;margin:0 auto;">Your grammar and reading are already marked, see below. A teacher is now checking your essay. We will email you your full result, with your level and feedback, within 24 hours.</p>
+          </div>
+          <div class="reveal d100" style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:1rem;">
+            ${secs.map(([n, x, tone]) => `
+              <div class="card hover" style="padding:1.25rem;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;font-family:'Satoshi',sans-serif;">${n}</span>${bandChip(x.band)}</div>
+                <div class="meter ${tone}"><i data-w="${Math.round(x.band / 9 * 100)}"></i></div><p class="muted mono" style="font-size:.7rem;margin:.7rem 0 0;">${x.correct}/${x.total} correct</p></div>`).join('')}
+            <div class="card" style="padding:1.25rem;border-style:dashed;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;font-family:'Satoshi',sans-serif;">Writing</span><span class="band-chip band-mid">Pending</span></div>
+              <p class="muted mono" style="font-size:.7rem;margin:1.1rem 0 0;">Checked by a teacher</p></div>
+          </div>
+          <p class="muted" style="font-size:.8rem;margin-top:1.25rem;text-align:center;">Keep an eye on your inbox, and check spam if you do not see our email. You can retake the placement test after 30 days.</p>
+          <p style="text-align:center;margin-top:1rem;"><a class="btn" href="../IELTS-Lab.html">Back to the homepage</a></p>
+        </div>`;
+      show('v-result');
+      observeReveals('#v-result');
+      requestAnimationFrame(() => setTimeout(() => {
+        document.querySelectorAll('#v-result .meter i').forEach(i => { i.style.width = i.dataset.w + '%'; });
+      }, 250));
+    }
+
     function renderResult(r, banner) {
+      if (r.status === 'pending') return renderPending(r, banner);
       const s = r.sections, c = s.writing.criteria || {};
       const next = NEXT[r.weakest] || NEXT.writing;
       const crit = [['Task Response', c.taskResponse], ['Coherence & Cohesion', c.coherenceCohesion], ['Lexical Resource', c.lexicalResource], ['Grammatical Range & Accuracy', c.grammaticalRange]];
