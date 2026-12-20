@@ -23,6 +23,7 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
       APP_URL: https://ieltslab.io
+      PLACEMENT_INBOX: ${PLACEMENT_INBOX:-ielts.lab26@gmail.com}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.ielts-lab.rule=Host(`ieltslab.io`) || Host(`www.ieltslab.io`)"
