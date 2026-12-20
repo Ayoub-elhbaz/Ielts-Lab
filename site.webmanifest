@@ -1,0 +1,13 @@
+{
+  "name": "IELTS Lab",
+  "short_name": "IELTS Lab",
+  "description": "IELTS preparation with AI feedback, mock tests and expert guidance.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F9F8",
+  "theme_color": "#102F43",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
